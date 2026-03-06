@@ -11,7 +11,6 @@ import {
 import { TimePicker } from "antd";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import { useTranslation } from "react-i18next";
 import api from "../../../api";
 import type { HeartbeatConfig } from "../../../api/types/heartbeat";
 import { parseEvery, serializeEvery, type EveryUnit } from "./parseEvery";
@@ -57,17 +56,16 @@ type HeartbeatFormValues = Omit<HeartbeatConfig, "every"> & {
 };
 
 const TARGET_OPTIONS = [
-  { value: "main", labelKey: "heartbeat.targetMain" },
-  { value: "last", labelKey: "heartbeat.targetLast" },
+  { value: "main", label: "Silent mode (default, no channel output)" },
+  { value: "last", label: "Send to last chat channel" },
 ];
 
-const EVERY_UNIT_OPTIONS: { value: EveryUnit; labelKey: string }[] = [
-  { value: "m", labelKey: "heartbeat.unitMinutes" },
-  { value: "h", labelKey: "heartbeat.unitHours" },
+const EVERY_UNIT_OPTIONS: { value: EveryUnit; label: string }[] = [
+  { value: "m", label: "Minutes" },
+  { value: "h", label: "Hours" },
 ];
 
 function HeartbeatPage() {
-  const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm<HeartbeatFormValues>();
@@ -88,7 +86,7 @@ function HeartbeatPage() {
       });
     } catch (e) {
       console.error("Failed to load heartbeat config:", e);
-      message.error(t("heartbeat.loadFailed"));
+      message.error("Failed to load heartbeat config");
     } finally {
       setLoading(false);
     }
@@ -123,10 +121,10 @@ function HeartbeatPage() {
     setSaving(true);
     try {
       await api.updateHeartbeatConfig(body);
-      message.success(t("heartbeat.saveSuccess"));
+      message.success("Saved successfully; heartbeat hot-reloaded");
     } catch (e) {
       console.error("Failed to save heartbeat config:", e);
-      message.error(t("heartbeat.saveFailed"));
+      message.error("Failed to save heartbeat config");
     } finally {
       setSaving(false);
     }
@@ -135,17 +133,17 @@ function HeartbeatPage() {
   if (loading) {
     return (
       <div className={styles.heartbeatPage}>
-        <h1 className={styles.title}>{t("heartbeat.title")}</h1>
-        <p className={styles.description}>{t("heartbeat.description")}</p>
-        <span className={styles.description}>{t("common.loading")}</span>
+        <h1 className={styles.title}>Heartbeat</h1>
+        <p className={styles.description}>Run HEARTBEAT.md at a fixed interval for self-checks. By default runs silently without affecting current conversations, or optionally send replies to the last chat channel.</p>
+        <span className={styles.description}>Loading...</span>
       </div>
     );
   }
 
   return (
     <div className={styles.heartbeatPage}>
-      <h1 className={styles.title}>{t("heartbeat.title")}</h1>
-      <p className={styles.description}>{t("heartbeat.description")}</p>
+      <h1 className={styles.title}>Heartbeat</h1>
+      <p className={styles.description}>Run HEARTBEAT.md at a fixed interval for self-checks. By default runs silently without affecting current conversations, or optionally send replies to the last chat channel.</p>
 
       <Card className={styles.card}>
         <Form
@@ -164,14 +162,14 @@ function HeartbeatPage() {
         >
           <Form.Item
             name="enabled"
-            label={t("heartbeat.enabled")}
+            label="Enable heartbeat"
             valuePropName="checked"
           >
             <Switch />
           </Form.Item>
 
           <Form.Item
-            label={t("heartbeat.every")}
+            label="Interval"
             required
             className={styles.everyField}
           >
@@ -179,11 +177,11 @@ function HeartbeatPage() {
               <Form.Item
                 name="everyNumber"
                 rules={[
-                  { required: true, message: t("heartbeat.everyRequired") },
+                  { required: true, message: "Required" },
                   {
                     type: "number",
                     min: 1,
-                    message: t("heartbeat.everyMin"),
+                    message: "Must be at least 1",
                   },
                 ]}
                 noStyle
@@ -194,7 +192,7 @@ function HeartbeatPage() {
                 <Select
                   options={EVERY_UNIT_OPTIONS.map((opt) => ({
                     value: opt.value,
-                    label: t(opt.labelKey),
+                    label: opt.label,
                   }))}
                   className={styles.everyUnit}
                 />
@@ -204,20 +202,20 @@ function HeartbeatPage() {
 
           <Form.Item
             name="target"
-            label={t("heartbeat.target")}
+            label="Reply target"
             rules={[{ required: true }]}
           >
             <Select
               options={TARGET_OPTIONS.map((opt) => ({
                 value: opt.value,
-                label: t(opt.labelKey),
+                label: opt.label,
               }))}
             />
           </Form.Item>
 
           <Form.Item
             name="useActiveHours"
-            label={t("heartbeat.activeHours")}
+            label="Active hours (optional)"
             valuePropName="checked"
           >
             <Switch />
@@ -234,13 +232,13 @@ function HeartbeatPage() {
                 <div className={styles.activeHoursRow}>
                   <Form.Item
                     name="activeHoursStart"
-                    label={t("heartbeat.activeStart")}
+                    label="Start time"
                   >
                     <TimePickerHHmm />
                   </Form.Item>
                   <Form.Item
                     name="activeHoursEnd"
-                    label={t("heartbeat.activeEnd")}
+                    label="End time"
                   >
                     <TimePickerHHmm />
                   </Form.Item>
@@ -251,7 +249,7 @@ function HeartbeatPage() {
 
           <Form.Item className={styles.formActions}>
             <Button type="primary" htmlType="submit" loading={saving}>
-              {t("common.save")}
+              Save
             </Button>
           </Form.Item>
         </Form>

@@ -3,7 +3,6 @@ import { Button, Card, Input, Switch, message } from "@agentscope-ai/design";
 import { CopyOutlined, UndoOutlined, SaveOutlined } from "@ant-design/icons";
 import type { MarkdownFile } from "../../../../api/types";
 import { XMarkdown } from "@ant-design/x-markdown";
-import { useTranslation } from "react-i18next";
 import { stripFrontmatter } from "../../../../utils/markdown";
 import styles from "../index.module.less";
 
@@ -26,7 +25,6 @@ export const FileEditor: React.FC<FileEditorProps> = ({
   onSave,
   onReset,
 }) => {
-  const { t } = useTranslation();
   const [showMarkdown, setShowMarkdown] = useState(true);
 
   const isMarkdownFile = selectedFile?.filename.endsWith(".md") || false;
@@ -39,7 +37,7 @@ export const FileEditor: React.FC<FileEditorProps> = ({
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(fileContent);
-        message.success(t("common.copied"));
+        message.success("Copied to clipboard");
       } else {
         const textArea = document.createElement("textarea");
         textArea.value = fileContent;
@@ -51,11 +49,11 @@ export const FileEditor: React.FC<FileEditorProps> = ({
         textArea.select();
         document.execCommand("copy");
         textArea.remove();
-        message.success(t("common.copied"));
+        message.success("Copied to clipboard");
       }
     } catch (err) {
       console.error("Failed to copy text: ", err);
-      message.error(t("common.copyFailed"));
+      message.error("Failed to copy to clipboard");
     }
   };
 
@@ -76,7 +74,7 @@ export const FileEditor: React.FC<FileEditorProps> = ({
                   disabled={!hasChanges}
                   icon={<UndoOutlined />}
                 >
-                  {t("common.reset")}
+                  Reset
                 </Button>
                 <Button
                   type="primary"
@@ -86,19 +84,19 @@ export const FileEditor: React.FC<FileEditorProps> = ({
                   loading={loading}
                   icon={<SaveOutlined />}
                 >
-                  {t("common.save")}
+                  Save
                 </Button>
               </div>
             </div>
 
             <div className={styles.editorContent}>
               <div className={styles.contentLabel}>
-                <div>{t("common.content")}</div>
+                <div>Content</div>
                 {isMarkdownFile && (
                   <div className={styles.buttonGroup}>
                     <div className={styles.markdownToggle}>
                       <span className={styles.toggleLabel}>
-                        {t("common.preview")}
+                        Preview
                       </span>
                       <Switch
                         checked={showMarkdown}
@@ -125,13 +123,13 @@ export const FileEditor: React.FC<FileEditorProps> = ({
                   value={fileContent}
                   onChange={(e) => onContentChange(e.target.value)}
                   className={styles.textarea}
-                  placeholder={t("workspace.fileContent")}
+                  placeholder="File content..."
                 />
               )}
             </div>
           </>
         ) : (
-          <div className={styles.emptyState}>{t("workspace.selectFile")}</div>
+          <div className={styles.emptyState}>Select a file to edit</div>
         )}
       </Card>
     </div>

@@ -4,11 +4,9 @@ import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
 import type { SkillSpec } from "../../../api/types";
 import { SkillCard, SkillDrawer } from "./components";
 import { useSkills } from "./useSkills";
-import { useTranslation } from "react-i18next";
 import styles from "./index.module.less";
 
 function SkillsPage() {
-  const { t } = useTranslation();
   const {
     skills,
     loading,
@@ -63,7 +61,7 @@ function SkillsPage() {
     setImportUrl(value);
     const trimmed = value.trim();
     if (trimmed && !isSupportedSkillUrl(trimmed)) {
-      setImportUrlError(t("skills.invalidSkillUrlSource"));
+      setImportUrlError("Skill URL currently needs to start with https://skills.sh/, https://clawhub.ai/, https://skillsmp.com/, or https://github.com/");
       return;
     }
     setImportUrlError("");
@@ -74,7 +72,7 @@ function SkillsPage() {
     const trimmed = importUrl.trim();
     if (!trimmed) return;
     if (!isSupportedSkillUrl(trimmed)) {
-      setImportUrlError(t("skills.invalidSkillUrlSource"));
+      setImportUrlError("Skill URL currently needs to start with https://skills.sh/, https://clawhub.ai/, https://skillsmp.com/, or https://github.com/");
       return;
     }
     const success = await importFromHub(trimmed);
@@ -119,8 +117,8 @@ function SkillsPage() {
     <div className={styles.skillsPage}>
       <div className={styles.header}>
         <div className={styles.headerInfo}>
-          <h1 className={styles.title}>{t("skills.title")}</h1>
-          <p className={styles.description}>{t("skills.description")}</p>
+          <h1 className={styles.title}>Skills</h1>
+          <p className={styles.description}>Manage agent skills and capabilities.</p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <Button
@@ -128,16 +126,16 @@ function SkillsPage() {
             onClick={handleImportFromHub}
             icon={<DownloadOutlined />}
           >
-            {t("skills.importSkills")}
+            Import Skill
           </Button>
           <Button type="primary" onClick={handleCreate} icon={<PlusOutlined />}>
-            {t("skills.createSkill")}
+            Create Skill
           </Button>
         </div>
       </div>
 
       <Modal
-        title={t("skills.importSkills")}
+        title="Import Skill"
         open={importModalOpen}
         onCancel={closeImportModal}
         maskClosable={!importing}
@@ -150,7 +148,7 @@ function SkillsPage() {
               style={{ marginRight: 8 }}
               disabled={importing}
             >
-              {t("common.cancel")}
+              Cancel
             </Button>
             <Button
               type="primary"
@@ -158,7 +156,7 @@ function SkillsPage() {
               loading={importing}
               disabled={importing || !importUrl.trim() || !!importUrlError}
             >
-              {t("skills.importSkills")}
+              Import Skill
             </Button>
           </div>
         }
@@ -166,7 +164,7 @@ function SkillsPage() {
       >
         <div className={styles.importHintBlock}>
           <p className={styles.importHintTitle}>
-            {t("skills.supportedSkillUrlSources")}
+            Currently supported skill URL sources:
           </p>
           <ul className={styles.importHintList}>
             <li>https://skills.sh/</li>
@@ -174,7 +172,7 @@ function SkillsPage() {
             <li>https://skillsmp.com/</li>
             <li>https://github.com/</li>
           </ul>
-          <p className={styles.importHintTitle}>{t("skills.urlExamples")}</p>
+          <p className={styles.importHintTitle}>URL examples:</p>
           <ul className={styles.importHintList}>
             <li>https://skills.sh/vercel-labs/skills/find-skills</li>
             <li>
@@ -187,20 +185,20 @@ function SkillsPage() {
           className={styles.importUrlInput}
           value={importUrl}
           onChange={(e) => handleImportUrlChange(e.target.value)}
-          placeholder={t("skills.enterSkillUrl")}
+          placeholder="Enter Skill URL"
           disabled={importing}
         />
         {importUrlError ? (
           <div className={styles.importUrlError}>{importUrlError}</div>
         ) : null}
         {importing ? (
-          <div className={styles.importLoadingText}>{t("common.loading")}</div>
+          <div className={styles.importLoadingText}>Loading...</div>
         ) : null}
       </Modal>
 
       {loading ? (
         <div className={styles.loading}>
-          <span className={styles.loadingText}>{t("common.loading")}</span>
+          <span className={styles.loadingText}>Loading...</span>
         </div>
       ) : (
         <div className={styles.skillsGrid}>

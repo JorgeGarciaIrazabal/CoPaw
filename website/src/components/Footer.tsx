@@ -1,5 +1,3 @@
-import { t, type Lang } from "../i18n";
-
 const AGENTSCOPE_ORG = "https://github.com/agentscope-ai";
 const AGENTSCOPE_REPO = "https://github.com/agentscope-ai/agentscope";
 const AGENTSCOPE_RUNTIME =
@@ -9,7 +7,7 @@ const OPENCLAW_URL = "https://openclaw.ai/";
 const ANTHROPIC_SKILLS_URL =
   "https://github.com/anthropics/skills?tab=readme-ov-file";
 
-export function Footer({ lang }: { lang: Lang }) {
+export function Footer() {
   return (
     <footer
       style={{
@@ -21,45 +19,47 @@ export function Footer({ lang }: { lang: Lang }) {
         color: "var(--text-muted)",
       }}
     >
-      <div style={{ marginBottom: "var(--space-2)" }}>{t(lang, "footer")}</div>
+      <div style={{ marginBottom: "var(--space-2)" }}>
+        CoPaw — Works for you, grows with you
+      </div>
       <div style={{ fontSize: "0.8125rem", opacity: 0.9 }}>
-        {t(lang, "footer.poweredBy.p1")}
+        Built by{" "}
         <a
           href={AGENTSCOPE_ORG}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "inherit", textDecoration: "underline" }}
         >
-          {t(lang, "footer.poweredBy.team")}
+          AgentScope team
         </a>
-        {t(lang, "footer.poweredBy.p2")}
+        {" "}with{" "}
         <a
           href={AGENTSCOPE_REPO}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "inherit", textDecoration: "underline" }}
         >
-          {t(lang, "footer.poweredBy.agentscope")}
+          AgentScope
         </a>
-        {t(lang, "footer.poweredBy.p3")}
+        ,{" "}
         <a
           href={AGENTSCOPE_RUNTIME}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "inherit", textDecoration: "underline" }}
         >
-          {t(lang, "footer.poweredBy.runtime")}
+          AgentScope Runtime
         </a>
-        {t(lang, "footer.poweredBy.p3b")}
+        , and{" "}
         <a
           href={REME_REPO}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "inherit", textDecoration: "underline" }}
         >
-          {t(lang, "footer.poweredBy.reme")}
+          ReMe
         </a>
-        {t(lang, "footer.poweredBy.p4")}
+        .
       </div>
       <div
         style={{
@@ -68,26 +68,26 @@ export function Footer({ lang }: { lang: Lang }) {
           opacity: 0.85,
         }}
       >
-        {t(lang, "footer.inspiredBy")}
+        Partly inspired by{" "}
         <a
           href={OPENCLAW_URL}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "inherit", textDecoration: "underline" }}
         >
-          {t(lang, "footer.inspiredBy.name")}
+          OpenClaw
         </a>
         {" · "}
-        {t(lang, "footer.thanksSkills")}
+        Thanks to{" "}
         <a
           href={ANTHROPIC_SKILLS_URL}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "inherit", textDecoration: "underline" }}
         >
-          {t(lang, "footer.thanksSkills.name")}
+          anthropics/skills
         </a>
-        {t(lang, "footer.thanksSkills.suffix")}
+        {" "}for the Agent Skills spec and examples.
       </div>
     </footer>
   );

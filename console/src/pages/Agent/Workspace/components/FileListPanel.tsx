@@ -3,7 +3,6 @@ import { Button, Card } from "@agentscope-ai/design";
 import { ReloadOutlined } from "@ant-design/icons";
 import type { MarkdownFile, DailyMemoryFile } from "../../../../api/types";
 import { FileItem } from "./FileItem";
-import { useTranslation } from "react-i18next";
 import styles from "../index.module.less";
 
 interface FileListPanelProps {
@@ -26,8 +25,6 @@ export const FileListPanel: React.FC<FileListPanelProps> = ({
   onFileClick,
   onDailyMemoryClick,
 }) => {
-  const { t } = useTranslation();
-
   return (
     <div className={styles.fileListPanel}>
       <Card
@@ -41,13 +38,13 @@ export const FileListPanel: React.FC<FileListPanelProps> = ({
         style={{ flex: 1, minHeight: 0 }}
       >
         <div className={styles.headerRow}>
-          <h3 className={styles.sectionTitle}>{t("workspace.coreFiles")}</h3>
+          <h3 className={styles.sectionTitle}>Core Files</h3>
           <Button size="small" onClick={onRefresh} icon={<ReloadOutlined />}>
-            {t("common.refresh")}
+            Refresh
           </Button>
         </div>
 
-        <p className={styles.infoText}>{t("workspace.coreFilesDesc")}</p>
+        <p className={styles.infoText}>Bootstrap persona, identity, and tool guidance.</p>
         <div className={styles.divider} />
 
         <div className={styles.scrollContainer}>
@@ -64,7 +61,7 @@ export const FileListPanel: React.FC<FileListPanelProps> = ({
               />
             ))
           ) : (
-            <div className={styles.emptyState}>{t("workspace.noFiles")}</div>
+            <div className={styles.emptyState}>No files</div>
           )}
         </div>
       </Card>

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button, Card, Form, Modal, Table } from "@agentscope-ai/design";
 import dayjs from "dayjs";
 import type { CronJobSpecOutput } from "../../../api/types";
-import { useTranslation } from "react-i18next";
 import {
   createColumns,
   JobDrawer,
@@ -15,7 +14,6 @@ import styles from "./index.module.less";
 type CronJob = CronJobSpecOutput;
 
 function CronJobsPage() {
-  const { t } = useTranslation();
   const {
     jobs,
     loading,
@@ -76,11 +74,11 @@ function CronJobsPage() {
 
   const handleDelete = (jobId: string) => {
     Modal.confirm({
-      title: t("cronJobs.confirmDelete"),
-      content: t("cronJobs.deleteConfirm"),
-      okText: t("cronJobs.deleteText"),
+      title: "Confirm Delete",
+      content: "Are you sure you want to delete this Cron Job?",
+      okText: "Delete",
       okType: "primary",
-      cancelText: t("cronJobs.cancelText"),
+      cancelText: "Cancel",
       onOk: async () => {
         await deleteJob(jobId);
       },
@@ -93,11 +91,11 @@ function CronJobsPage() {
 
   const handleExecuteNow = async (job: CronJob) => {
     Modal.confirm({
-      title: t("cronJobs.executeNowTitle"),
-      content: t("cronJobs.executeNowContent", { name: job.name }),
-      okText: t("cronJobs.executeNowConfirm"),
+      title: "Execute Task Now",
+      content: `Are you sure you want to execute "${job.name}" now?`,
+      okText: "Execute Now",
       okType: "primary",
-      cancelText: t("cronJobs.cancelText"),
+      cancelText: "Cancel",
       onOk: async () => {
         await executeNow(job.id);
       },
@@ -171,18 +169,17 @@ function CronJobsPage() {
     onExecuteNow: handleExecuteNow,
     onEdit: handleEdit,
     onDelete: handleDelete,
-    t,
   });
 
   return (
     <div className={styles.cronJobsPage}>
       <div className={styles.header}>
         <div className={styles.headerInfo}>
-          <h1 className={styles.title}>{t("cronJobs.title")}</h1>
-          <p className={styles.description}>{t("cronJobs.description")}</p>
+          <h1 className={styles.title}>Cron Jobs</h1>
+          <p className={styles.description}>Create and manage scheduled tasks that automatically execute at specified times.</p>
         </div>
         <Button type="primary" onClick={handleCreate}>
-          + {t("cronJobs.createJob")}
+          + Create Job
         </Button>
       </div>
 
@@ -196,7 +193,7 @@ function CronJobsPage() {
           pagination={{
             pageSize: 10,
             showSizeChanger: false,
-            showTotal: (total) => t("cronJobs.totalItems", { count: total }),
+            showTotal: (total) => `Total ${total} items`,
           }}
         />
       </Card>

@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Select, Button, message, Space, Tooltip } from "antd";
 import { CheckOutlined, SettingOutlined } from "@ant-design/icons";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import api from "../../../api";
 import type {
@@ -12,7 +11,6 @@ import type {
 import styles from "./index.module.less";
 
 export default function ModelSelector() {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
   const [activeModels, setActiveModels] = useState<ActiveModelsInfo | null>(
@@ -93,14 +91,14 @@ export default function ModelSelector() {
     setSaving(true);
     try {
       await api.setActiveLlm(body);
-      message.success(t("chat.modelUpdated"));
+      message.success("Model updated successfully");
       setDirty(false);
       // Refresh active models
       const activeData = await api.getActiveModels();
       if (activeData) setActiveModels(activeData);
     } catch (error) {
       const errMsg =
-        error instanceof Error ? error.message : t("chat.modelUpdateFailed");
+        error instanceof Error ? error.message : "Failed to update model";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -117,13 +115,13 @@ export default function ModelSelector() {
   return (
     <div className={styles.modelSelector}>
       <Space size="small" align="center">
-        <span className={styles.label}>{t("chat.model")}:</span>
+        <span className={styles.label}>Model:</span>
 
         <Select
           size="small"
           loading={loading}
           disabled={loading}
-          placeholder={t("chat.selectProvider")}
+          placeholder="Select provider"
           value={selectedProviderId}
           onChange={handleProviderChange}
           options={eligibleProviders.map((p) => ({
@@ -138,7 +136,7 @@ export default function ModelSelector() {
           size="small"
           loading={loading}
           disabled={loading || !hasModels}
-          placeholder={hasModels ? t("chat.selectModel") : t("chat.noModels")}
+          placeholder={hasModels ? "Select model" : "No models available"}
           showSearch
           optionFilterProp="label"
           value={selectedModel}
@@ -152,7 +150,7 @@ export default function ModelSelector() {
         />
 
         {canSave && (
-          <Tooltip title={t("chat.saveModel")}>
+          <Tooltip title="Save model selection">
             <Button
               type="primary"
               size="small"
@@ -164,12 +162,12 @@ export default function ModelSelector() {
         )}
 
         {isActive && (
-          <Tooltip title={t("chat.modelActive")}>
+          <Tooltip title="Model is active">
             <CheckOutlined className={styles.activeIcon} />
           </Tooltip>
         )}
 
-        <Tooltip title={t("chat.configureModels")}>
+        <Tooltip title="Configure models">
           <Button
             type="text"
             size="small"

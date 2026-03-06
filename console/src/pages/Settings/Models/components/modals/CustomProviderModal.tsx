@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Form, Input, Modal, Select, message } from "@agentscope-ai/design";
 import api from "../../../../../api";
-import { useTranslation } from "react-i18next";
 
 interface CustomProviderModalProps {
   open: boolean;
@@ -14,7 +13,6 @@ export function CustomProviderModal({
   onClose,
   onSaved,
 }: CustomProviderModalProps) {
-  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
@@ -36,7 +34,7 @@ export function CustomProviderModal({
         chat_model: values.chat_model || "OpenAIChatModel",
       });
       message.success(
-        t("models.providerCreated", { name: values.name.trim() }),
+        `Provider "${values.name.trim()}" created`,
       );
       onSaved();
       onClose();
@@ -45,7 +43,7 @@ export function CustomProviderModal({
       const errMsg =
         error instanceof Error
           ? error.message
-          : t("models.providerCreateFailed");
+          : "Failed to create provider";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -54,13 +52,13 @@ export function CustomProviderModal({
 
   return (
     <Modal
-      title={t("models.addProviderTitle")}
+      title="Add Custom Provider"
       open={open}
       onCancel={onClose}
       onOk={handleSubmit}
       confirmLoading={saving}
-      okText={t("common.create")}
-      cancelText={t("models.cancel")}
+      okText="Create"
+      cancelText="Cancel"
       destroyOnHidden
     >
       <Form
@@ -71,58 +69,58 @@ export function CustomProviderModal({
       >
         <Form.Item
           name="id"
-          label={t("models.providerIdLabel")}
-          extra={t("models.providerIdHint")}
+          label="Provider ID"
+          extra="Lowercase letters, digits, hyphens, underscores. Cannot be changed later."
           rules={[
-            { required: true, message: t("models.providerIdLabel") },
+            { required: true, message: "Provider ID" },
             {
               pattern: /^[a-z][a-z0-9_-]{0,63}$/,
-              message: t("models.providerIdHint"),
+              message: "Lowercase letters, digits, hyphens, underscores. Cannot be changed later.",
             },
           ]}
         >
-          <Input placeholder={t("models.providerIdPlaceholder")} />
+          <Input placeholder="e.g. openai, google, anthropic" />
         </Form.Item>
 
         <Form.Item
           name="name"
-          label={t("models.providerNameLabel")}
-          rules={[{ required: true, message: t("models.providerNameLabel") }]}
+          label="Display Name"
+          rules={[{ required: true, message: "Display Name" }]}
         >
-          <Input placeholder={t("models.providerNamePlaceholder")} />
+          <Input placeholder="e.g. OpenAI, Google Gemini" />
         </Form.Item>
 
         <Form.Item
           name="default_base_url"
-          label={t("models.defaultBaseUrlLabel")}
+          label="Default Base URL"
         >
-          <Input placeholder={t("models.defaultBaseUrlPlaceholder")} />
+          <Input placeholder="e.g. https://api.example.com" />
         </Form.Item>
 
-        <Form.Item name="api_key_prefix" label={t("models.apiKeyPrefixLabel")}>
-          <Input placeholder={t("models.apiKeyPrefixPlaceholder")} />
+        <Form.Item name="api_key_prefix" label="API Key Prefix (optional)">
+          <Input placeholder="e.g. sk-" />
         </Form.Item>
 
         <Form.Item
           name="chat_model"
-          label={t("models.protocol")}
+          label="Protocol"
           rules={[
             {
               required: true,
-              message: t("models.selectProtocol"),
+              message: "Please select a protocol",
             },
           ]}
-          extra={t("models.protocolHint")}
+          extra="Choose the provider API protocol for this configuration."
         >
           <Select
             options={[
               {
                 value: "OpenAIChatModel",
-                label: t("models.protocolOpenAI"),
+                label: "OpenAI-compatible (Chat Completions)",
               },
               {
                 value: "AnthropicChatModel",
-                label: t("models.protocolAnthropic"),
+                label: "Anthropic (Messages API)",
               },
             ]}
           />

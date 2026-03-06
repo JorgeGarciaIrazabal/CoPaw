@@ -3,7 +3,6 @@ import { Button, Empty, Modal } from "@agentscope-ai/design";
 import type { MCPClientInfo } from "../../../api/types";
 import { MCPClientCard } from "./components";
 import { useMCP } from "./useMCP";
-import { useTranslation } from "react-i18next";
 
 type MCPTransport = "stdio" | "streamable_http" | "sse";
 
@@ -49,7 +48,6 @@ function normalizeClientData(key: string, rawData: any) {
 }
 
 function MCPPage() {
-  const { t } = useTranslation();
   const {
     clients,
     loading,
@@ -169,23 +167,23 @@ function MCPPage() {
       >
         <div>
           <h1 style={{ fontSize: 24, fontWeight: 600, marginBottom: 4 }}>
-            {t("mcp.title")}
+            MCP Clients
           </h1>
           <p style={{ margin: 0, color: "#999", fontSize: 14 }}>
-            {t("mcp.description")}
+            Manage Model Context Protocol (MCP) clients for extending agent capabilities.
           </p>
         </div>
         <Button type="primary" onClick={() => setCreateModalOpen(true)}>
-          {t("mcp.create")}
+          Create Client
         </Button>
       </div>
 
       {loading ? (
         <div style={{ textAlign: "center", padding: 60 }}>
-          <p style={{ color: "#999" }}>{t("common.loading")}</p>
+          <p style={{ color: "#999" }}>Loading...</p>
         </div>
       ) : clients.length === 0 ? (
-        <Empty description={t("mcp.emptyState")} />
+        <Empty description="No MCP clients configured yet" />
       ) : (
         <div
           style={{
@@ -210,7 +208,7 @@ function MCPPage() {
       )}
 
       <Modal
-        title={t("mcp.create")}
+        title="Create Client"
         open={createModalOpen}
         onCancel={() => setCreateModalOpen(false)}
         footer={
@@ -219,10 +217,10 @@ function MCPPage() {
               onClick={() => setCreateModalOpen(false)}
               style={{ marginRight: 8 }}
             >
-              {t("common.cancel")}
+              Cancel
             </Button>
             <Button type="primary" onClick={handleCreateClient}>
-              {t("common.create")}
+              Create
             </Button>
           </div>
         }
@@ -230,7 +228,7 @@ function MCPPage() {
       >
         <div style={{ marginBottom: 12 }}>
           <p style={{ margin: 0, fontSize: 13, color: "#666" }}>
-            {t("mcp.formatSupport")}:
+            Supported formats:
           </p>
           <ul
             style={{

@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, BookOpen, Github, Globe, FileText } from "lucide-react";
+import { Menu, X, BookOpen, Github, FileText } from "lucide-react";
 import { CopawMascot } from "./CopawMascot";
-import { t, type Lang } from "../i18n";
 
 const AGENTSCOPE_LOGO_SIZE = 22;
 
@@ -31,16 +30,12 @@ function AgentScopeLogo() {
 
 interface NavProps {
   projectName: string;
-  lang: Lang;
-  onLangClick: () => void;
   docsPath: string;
   repoUrl: string;
 }
 
 export function Nav({
   projectName,
-  lang,
-  onLangClick,
   docsPath,
   repoUrl: _repoUrl,
 }: NavProps) {
@@ -98,29 +93,15 @@ export function Nav({
         >
           <Link to="/release-notes" className={linkClass}>
             <FileText size={18} strokeWidth={1.5} aria-hidden />
-            <span>{t(lang, "nav.releaseNotes")}</span>
+            <span>Release Notes</span>
           </Link>
           <Link
             to={docsPath.replace(/\/$/, "") || "/docs"}
             className={linkClass}
           >
             <BookOpen size={18} strokeWidth={1.5} aria-hidden />
-            <span>{t(lang, "nav.docs")}</span>
+            <span>Docs</span>
           </Link>
-          <button
-            type="button"
-            onClick={onLangClick}
-            className={linkClass}
-            style={{
-              background: "none",
-              border: "none",
-              padding: "var(--space-1) var(--space-2)",
-            }}
-            aria-label={t(lang, "nav.lang")}
-          >
-            <Globe size={18} strokeWidth={1.5} aria-hidden />
-            <span>{t(lang, "nav.lang")}</span>
-          </button>
           <a
             href="https://github.com/agentscope-ai/CoPaw"
             target="_blank"
@@ -129,17 +110,15 @@ export function Nav({
             title="CoPaw on GitHub"
           >
             <Github size={18} strokeWidth={1.5} aria-hidden />
-            <span>{t(lang, "nav.github")}</span>
+            <span>GitHub</span>
           </a>
           <a
             href="https://agentscope.io/"
             target="_blank"
             rel="noopener noreferrer"
             className={linkClass}
-            title={
-              lang === "zh" ? "基于 AgentScope 打造" : "Built on AgentScope"
-            }
-            aria-label={t(lang, "nav.agentscopeTeam")}
+            title="Built on AgentScope"
+            aria-label="AgentScope"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -150,9 +129,7 @@ export function Nav({
             }}
           >
             <AgentScopeLogo />
-            <span style={{ fontSize: "inherit" }}>
-              {t(lang, "nav.agentscopeTeam")}
-            </span>
+            <span style={{ fontSize: "inherit" }}>AgentScope</span>
           </a>
         </div>
         <button
@@ -188,26 +165,15 @@ export function Nav({
           className={linkClass}
           onClick={() => setOpen(false)}
         >
-          <FileText size={18} /> {t(lang, "nav.releaseNotes")}
+          <FileText size={18} /> Release Notes
         </Link>
         <Link
           to={docsPath.replace(/\/$/, "") || "/docs"}
           className={linkClass}
           onClick={() => setOpen(false)}
         >
-          <BookOpen size={18} /> {t(lang, "nav.docs")}
+          <BookOpen size={18} /> Docs
         </Link>
-        <button
-          type="button"
-          className={linkClass}
-          onClick={() => {
-            onLangClick();
-            setOpen(false);
-          }}
-          style={{ background: "none", border: "none", textAlign: "left" }}
-        >
-          <Globe size={18} /> {t(lang, "nav.lang")}
-        </button>
         <a
           href="https://github.com/agentscope-ai/CoPaw"
           target="_blank"
@@ -216,7 +182,7 @@ export function Nav({
           onClick={() => setOpen(false)}
           title="CoPaw on GitHub"
         >
-          <Github size={18} /> {t(lang, "nav.github")}
+          <Github size={18} /> GitHub
         </a>
         <a
           href="https://agentscope.io/"
@@ -224,8 +190,8 @@ export function Nav({
           rel="noopener noreferrer"
           className={linkClass}
           onClick={() => setOpen(false)}
-          title={lang === "zh" ? "基于 AgentScope 打造" : "Built on AgentScope"}
-          aria-label={t(lang, "nav.agentscopeTeam")}
+          title="Built on AgentScope"
+          aria-label="AgentScope"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -235,9 +201,7 @@ export function Nav({
           }}
         >
           <AgentScopeLogo />
-          <span style={{ fontSize: "inherit" }}>
-            {t(lang, "nav.agentscopeTeam")}
-          </span>
+          <span style={{ fontSize: "inherit" }}>AgentScope</span>
         </a>
       </div>
       <style>{`

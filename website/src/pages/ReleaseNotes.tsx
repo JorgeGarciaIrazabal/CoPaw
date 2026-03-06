@@ -7,7 +7,6 @@ import { ChevronDown, ChevronRight, FileText, Menu } from "lucide-react";
 import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
 import type { SiteConfig } from "../config";
-import { type Lang, t } from "../i18n";
 
 interface ReleaseNote {
   version: string;
@@ -17,8 +16,6 @@ interface ReleaseNote {
 
 interface ReleaseNotesProps {
   config: SiteConfig;
-  lang: Lang;
-  onLangClick: () => void;
 }
 
 const RELEASE_NOTES_DATA: { version: string; date?: string }[] = [
@@ -29,7 +26,7 @@ const RELEASE_NOTES_DATA: { version: string; date?: string }[] = [
   { version: "v0.0.4" },
 ];
 
-export function ReleaseNotes({ config, lang, onLangClick }: ReleaseNotesProps) {
+export function ReleaseNotes({ config }: ReleaseNotesProps) {
   const [releases, setReleases] = useState<ReleaseNote[]>([]);
   const [expandedSet, setExpandedSet] = useState<Set<number>>(
     () => new Set([0]),
@@ -47,18 +44,7 @@ export function ReleaseNotes({ config, lang, onLangClick }: ReleaseNotesProps) {
     const fetchPromises = RELEASE_NOTES_DATA.map(
       async ({ version, date }): Promise<ReleaseNote | null> => {
         try {
-          let response;
-
-          // Chinese: try .zh.md first, then fallback to .md
-          if (lang === "zh") {
-            response = await fetch(`${base}/release-notes/${version}.zh.md`);
-            if (!response.ok) {
-              response = await fetch(`${base}/release-notes/${version}.md`);
-            }
-          } else {
-            // English and other languages: use .md directly
-            response = await fetch(`${base}/release-notes/${version}.md`);
-          }
+          const response = await fetch(`${base}/release-notes/${version}.md`);
 
           if (response.ok) {
             const content = await response.text();
@@ -79,7 +65,7 @@ export function ReleaseNotes({ config, lang, onLangClick }: ReleaseNotesProps) {
       }
       setLoading(false);
     });
-  }, [lang]);
+  }, []);
 
   // Monitor scroll position to update active version
   useEffect(() => {
@@ -133,8 +119,6 @@ export function ReleaseNotes({ config, lang, onLangClick }: ReleaseNotesProps) {
       <>
         <Nav
           projectName={config.projectName}
-          lang={lang}
-          onLangClick={onLangClick}
           docsPath={config.docsPath}
           repoUrl={config.repoUrl}
         />
@@ -147,7 +131,7 @@ export function ReleaseNotes({ config, lang, onLangClick }: ReleaseNotesProps) {
             color: "var(--text-muted)",
           }}
         >
-          {t(lang, "docs.searchLoading")}
+          Loading…
         </div>
       </>
     );
@@ -206,7 +190,7 @@ export function ReleaseNotes({ config, lang, onLangClick }: ReleaseNotesProps) {
                 margin: 0,
               }}
             >
-              {t(lang, "releaseNotes.title")}
+              Release Notes
             </h2>
           </div>
 
@@ -395,7 +379,7 @@ export function ReleaseNotes({ config, lang, onLangClick }: ReleaseNotesProps) {
               )}
             </article>
             <footer className="docs-page-footer" aria-label="Document footer">
-              <Footer lang={lang} />
+              <Footer />
             </footer>
           </div>
         </main>

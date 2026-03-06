@@ -1,7 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronRight } from "lucide-react";
-import { t, type Lang } from "../i18n";
 import {
   MOCK_TESTIMONIALS,
   REAL_TESTIMONIALS,
@@ -16,20 +15,17 @@ const CARD_MIN_WIDTH = 280;
 const SCROLL_SPEED = 0.6;
 
 interface TestimonialsProps {
-  lang: Lang;
   delay?: number;
 }
 
 function TestimonialCard({
   item,
-  lang,
   style,
 }: {
   item: TestimonialItem;
-  lang: Lang;
   style?: React.CSSProperties;
 }) {
-  const quote = lang === "zh" ? item.quoteZh : item.quoteEn;
+  const quote = item.quoteEn;
   return (
     <a
       href={item.url}
@@ -90,7 +86,7 @@ function TestimonialCard({
   );
 }
 
-export function Testimonials({ lang, delay = 0 }: TestimonialsProps) {
+export function Testimonials({ delay = 0 }: TestimonialsProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef(0);
   const [paused, setPaused] = useState(false);
@@ -156,7 +152,7 @@ export function Testimonials({ lang, delay = 0 }: TestimonialsProps) {
               color: "var(--text)",
             }}
           >
-            {t(lang, "testimonials.title")}
+            What people say
           </h2>
           <span
             style={{
@@ -164,7 +160,7 @@ export function Testimonials({ lang, delay = 0 }: TestimonialsProps) {
               color: "var(--text-muted)",
             }}
           >
-            {t(lang, "testimonials.viewAll")}
+            View all
             <ChevronRight size={16} style={{ verticalAlign: "middle" }} />
           </span>
         </div>
@@ -193,7 +189,7 @@ export function Testimonials({ lang, delay = 0 }: TestimonialsProps) {
           >
             {items.map((item, i) => (
               <div key={`${item.username}-${i}`}>
-                <TestimonialCard item={item} lang={lang} />
+                <TestimonialCard item={item} />
               </div>
             ))}
           </div>

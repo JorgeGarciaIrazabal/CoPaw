@@ -1,20 +1,15 @@
 import { Button, Tag } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import type { ColumnsType } from "antd/es/table";
 import { CHANNEL_COLORS, formatTime, type Session } from "./constants";
 
 interface ColumnHandlers {
   onEdit: (session: Session) => void;
   onDelete: (sessionId: string) => void;
-  t: TFunction;
 }
 
 export const createColumns = (
   handlers: ColumnHandlers,
 ): ColumnsType<Session> => {
-  const { t } = useTranslation();
-
   return [
     {
       title: "ID",
@@ -87,7 +82,7 @@ export const createColumns = (
             size="small"
             onClick={() => handlers.onEdit(record)}
           >
-            {t("common.edit")}
+            Edit
           </Button>
           <Button
             type="link"
@@ -95,7 +90,7 @@ export const createColumns = (
             danger
             onClick={() => handlers.onDelete(record.id)}
           >
-            {t("common.delete")}
+            Delete
           </Button>
         </div>
       ),

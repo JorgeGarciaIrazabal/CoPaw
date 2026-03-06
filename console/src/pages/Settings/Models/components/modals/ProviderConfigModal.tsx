@@ -10,7 +10,6 @@ import {
 import { ApiOutlined } from "@ant-design/icons";
 import type { ProviderConfigRequest } from "../../../../../api/types";
 import api from "../../../../../api";
-import { useTranslation } from "react-i18next";
 import styles from "../../index.module.less";
 
 interface ProviderConfigModalProps {
@@ -37,7 +36,6 @@ export function ProviderConfigModal({
   onClose,
   onSaved,
 }: ProviderConfigModalProps) {
-  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
@@ -54,47 +52,47 @@ export function ProviderConfigModal({
 
   const apiKeyExtra = useMemo(() => {
     if (provider.current_api_key) {
-      return t("models.currentKey", { key: provider.current_api_key });
+      return `Current: ${provider.current_api_key}`;
     }
     if (provider.api_key_prefix) {
-      return t("models.startsWith", { prefix: provider.api_key_prefix });
+      return `Starts with "${provider.api_key_prefix}"`;
     }
-    return t("models.optionalSelfHosted");
-  }, [provider.current_api_key, provider.api_key_prefix, t]);
+    return "Optional for self-hosted services";
+  }, [provider.current_api_key, provider.api_key_prefix]);
 
   const apiKeyPlaceholder = useMemo(() => {
     if (provider.current_api_key) {
-      return t("models.leaveBlankKeep");
+      return "Leave blank to keep current key";
     }
     if (provider.api_key_prefix) {
-      return t("models.enterApiKey", { prefix: provider.api_key_prefix });
+      return `Enter API key (${provider.api_key_prefix}...)`;
     }
-    return t("models.enterApiKeyOptional");
-  }, [provider.current_api_key, provider.api_key_prefix, t]);
+    return "Enter API key (optional)";
+  }, [provider.current_api_key, provider.api_key_prefix]);
 
   const baseUrlExtra = useMemo(() => {
     if (!canEditBaseUrl) {
       return undefined;
     }
     if (provider.id === "azure-openai") {
-      return t("models.azureEndpointHint");
+      return "Azure OpenAI endpoint, e.g. https://<resource>.openai.azure.com/openai/v1";
     }
     if (provider.id === "anthropic") {
-      return t("models.anthropicEndpointHint");
+      return "Anthropic endpoint, e.g. https://api.anthropic.com (append /v1 if your deployment requires it)";
     }
     if (provider.id === "openai") {
-      return t("models.openAIEndpoint");
+      return "OpenAI endpoint, e.g. https://api.openai.com/v1";
     }
     if (provider.id === "ollama") {
-      return t("models.ollamaEndpointHint");
+      return "Ollama OpenAI-compatible endpoint, e.g. http://localhost:11434/v1";
     }
     if (provider.is_custom) {
       return effectiveChatModel === "AnthropicChatModel"
-        ? t("models.anthropicEndpointHint")
-        : t("models.openAICompatibleEndpoint");
+        ? "Anthropic endpoint, e.g. https://api.anthropic.com (append /v1 if your deployment requires it)"
+        : "OpenAI-compatible endpoint, e.g. https://api.example.com (append /v1 only if your provider requires it)";
     }
-    return t("models.apiEndpointHint");
-  }, [canEditBaseUrl, provider.id, provider.is_custom, effectiveChatModel, t]);
+    return "API endpoint, e.g. https://api.example.com";
+  }, [canEditBaseUrl, provider.id, provider.is_custom, effectiveChatModel]);
 
   const baseUrlPlaceholder = useMemo(() => {
     if (!canEditBaseUrl) {
@@ -144,7 +142,7 @@ export function ProviderConfigModal({
       });
 
       if (!result.success) {
-        message.error(result.message || t("models.testConnectionFailed"));
+        message.error(result.message || "Connection test failed");
         return;
       }
 
@@ -183,11 +181,11 @@ export function ProviderConfigModal({
       await onSaved();
       setFormDirty(false);
       onClose();
-      message.success(t("models.configurationSaved", { name: provider.name }));
+      message.success(`${provider.name} configuration saved`);
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) return;
       const errMsg =
-        error instanceof Error ? error.message : t("models.failedToSaveConfig");
+        error instanceof Error ? error.message : "Failed to save configuration";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -204,16 +202,16 @@ export function ProviderConfigModal({
         chat_model: values.chat_model,
       });
       if (result.success) {
-        message.success(result.message || t("models.testConnectionSuccess"));
+        message.success(result.message || "Connection test successful");
       } else {
-        message.warning(result.message || t("models.testConnectionFailed"));
+        message.warning(result.message || "Connection test failed");
       }
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) return;
       const errMsg =
         error instanceof Error
           ? error.message
-          : t("models.testConnectionError");
+          : "An error occurred while testing connection";
       message.error(errMsg);
     } finally {
       setTesting(false);
@@ -225,15 +223,15 @@ export function ProviderConfigModal({
 
   const handleRevoke = () => {
     const confirmContent = isActiveLlmProvider
-      ? t("models.revokeConfirmContent", { name: provider.name })
-      : t("models.revokeConfirmSimple", { name: provider.name });
+      ? `Are you sure you want to remove the API key for ${provider.name}? The current LLM model configuration will also be cleared.`
+      : `Are you sure you want to remove the API key for ${provider.name}?`;
 
     Modal.confirm({
-      title: t("models.revokeAuthorization"),
+      title: "Revoke Authorization",
       content: confirmContent,
-      okText: t("models.revokeAuthorization"),
+      okText: "Revoke Authorization",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.configureProvider(provider.id, { api_key: "" });
@@ -241,16 +239,16 @@ export function ProviderConfigModal({
           onClose();
           if (isActiveLlmProvider) {
             message.success(
-              t("models.authorizationRevoked", { name: provider.name }),
+              `${provider.name} authorization revoked, LLM model cleared`,
             );
           } else {
             message.success(
-              t("models.authorizationRevokedSimple", { name: provider.name }),
+              `${provider.name} authorization revoked`,
             );
           }
         } catch (error) {
           const errMsg =
-            error instanceof Error ? error.message : t("models.failedToRevoke");
+            error instanceof Error ? error.message : "Failed to revoke authorization";
           message.error(errMsg);
         }
       },
@@ -259,7 +257,7 @@ export function ProviderConfigModal({
 
   return (
     <Modal
-      title={t("models.configureProvider", { name: provider.name })}
+      title={`Configure ${provider.name}`}
       open={open}
       onCancel={onClose}
       footer={
@@ -267,7 +265,7 @@ export function ProviderConfigModal({
           <div className={styles.modalFooterLeft}>
             {provider.current_api_key && provider.id !== "ollama" && (
               <Button danger size="small" onClick={handleRevoke}>
-                {t("models.revokeAuthorization")}
+                Revoke Authorization
               </Button>
             )}
             <Button
@@ -276,18 +274,18 @@ export function ProviderConfigModal({
               onClick={handleTest}
               loading={testing}
             >
-              {t("models.testConnection")}
+              Test Connection
             </Button>
           </div>
           <div className={styles.modalFooterRight}>
-            <Button onClick={onClose}>{t("models.cancel")}</Button>
+            <Button onClick={onClose}>Cancel</Button>
             <Button
               type="primary"
               loading={saving}
               disabled={!formDirty}
               onClick={handleSubmit}
             >
-              {t("models.save")}
+              Save
             </Button>
           </div>
         </div>
@@ -306,24 +304,24 @@ export function ProviderConfigModal({
         {provider.is_custom && (
           <Form.Item
             name="chat_model"
-            label={t("models.protocol")}
+            label="Protocol"
             rules={[
               {
                 required: true,
-                message: t("models.selectProtocol"),
+                message: "Please select a protocol",
               },
             ]}
-            extra={t("models.protocolHint")}
+            extra="Choose the provider API protocol for this configuration."
           >
             <Select
               options={[
                 {
                   value: "OpenAIChatModel",
-                  label: t("models.protocolOpenAI"),
+                  label: "OpenAI-compatible (Chat Completions)",
                 },
                 {
                   value: "AnthropicChatModel",
-                  label: t("models.protocolAnthropic"),
+                  label: "Anthropic (Messages API)",
                 },
               ]}
             />
@@ -333,7 +331,7 @@ export function ProviderConfigModal({
         {/* Base URL */}
         <Form.Item
           name="base_url"
-          label={t("models.baseURL")}
+          label="Base URL"
           rules={
             canEditBaseUrl
               ? [
@@ -341,11 +339,11 @@ export function ProviderConfigModal({
                     ? [
                         {
                           required: true,
-                          message: t("models.pleaseEnterBaseURL"),
+                          message: "Please enter the API base URL",
                         },
                       ]
                     : []),
-                  { type: "url", message: t("models.pleaseEnterValidURL") },
+                  { type: "url", message: "Please enter a valid URL" },
                 ]
               : []
           }
@@ -357,7 +355,7 @@ export function ProviderConfigModal({
         {/* API Key */}
         <Form.Item
           name="api_key"
-          label={t("models.apiKey")}
+          label="API Key"
           rules={[
             {
               validator: (_, value) => {
@@ -368,9 +366,7 @@ export function ProviderConfigModal({
                 ) {
                   return Promise.reject(
                     new Error(
-                      t("models.apiKeyShouldStart", {
-                        prefix: provider.api_key_prefix,
-                      }),
+                      `API Key should start with "${provider.api_key_prefix}"`,
                     ),
                   );
                 }

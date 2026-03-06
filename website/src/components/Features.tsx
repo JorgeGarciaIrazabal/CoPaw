@@ -1,23 +1,38 @@
 import type { LucideProps } from "lucide-react";
 import { MessageSquare, Lock, Puzzle } from "lucide-react";
 import { motion } from "motion/react";
-import { t, type Lang } from "../i18n";
 
 const items: Array<{
   key: string;
   icon: React.ComponentType<LucideProps>;
+  title: string;
+  desc: string;
 }> = [
-  { key: "channels", icon: MessageSquare },
-  { key: "private", icon: Lock },
-  { key: "skills", icon: Puzzle },
+  {
+    key: "channels",
+    icon: MessageSquare,
+    title: "Every channel",
+    desc: "DingTalk, Feishu, QQ, Discord, iMessage, and more — one assistant, connect as you need.",
+  },
+  {
+    key: "private",
+    icon: Lock,
+    title: "Under your control",
+    desc: "Memory and personalization under your control. Deploy locally or in the cloud; scheduled reminders and collaboration to any channel.",
+  },
+  {
+    key: "skills",
+    icon: Puzzle,
+    title: "Skills",
+    desc: "Built-in Cron; custom skills in your workspace, auto-loaded.",
+  },
 ];
 
 interface FeaturesProps {
-  lang: Lang;
   delay?: number;
 }
 
-export function Features({ lang, delay = 0 }: FeaturesProps) {
+export function Features({ delay = 0 }: FeaturesProps) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
@@ -38,7 +53,7 @@ export function Features({ lang, delay = 0 }: FeaturesProps) {
           color: "var(--text)",
         }}
       >
-        {t(lang, "features.title")}
+        Key capabilities
       </h2>
       <div
         style={{
@@ -47,7 +62,7 @@ export function Features({ lang, delay = 0 }: FeaturesProps) {
           gap: "var(--space-4)",
         }}
       >
-        {items.map(({ key, icon: Icon }) => (
+        {items.map(({ key, icon: Icon, title, desc }) => (
           <div
             key={key}
             style={{
@@ -73,7 +88,7 @@ export function Features({ lang, delay = 0 }: FeaturesProps) {
                 color: "var(--text)",
               }}
             >
-              {t(lang, `features.${key}.title`)}
+              {title}
             </h3>
             <p
               style={{
@@ -83,7 +98,7 @@ export function Features({ lang, delay = 0 }: FeaturesProps) {
                 color: "var(--text-muted)",
               }}
             >
-              {t(lang, `features.${key}.desc`)}
+              {desc}
             </p>
           </div>
         ))}

@@ -3,7 +3,6 @@ import { Card, Button, Tag } from "@agentscope-ai/design";
 import { AppstoreOutlined } from "@ant-design/icons";
 import type { ProviderInfo } from "../../../../../api/types";
 import { ModelManageModal } from "../modals/ModelManageModal";
-import { useTranslation } from "react-i18next";
 import styles from "../../index.module.less";
 
 interface LocalProviderCardProps {
@@ -21,14 +20,13 @@ export function LocalProviderCard({
   onMouseEnter,
   onMouseLeave,
 }: LocalProviderCardProps) {
-  const { t } = useTranslation();
   const [modelManageOpen, setModelManageOpen] = useState(false);
 
   const totalCount = provider.models.length;
   const statusReady = totalCount > 0;
   const statusLabel = statusReady
-    ? t("models.available")
-    : t("models.unavailable");
+    ? "Available"
+    : "Unavailable";
 
   return (
     <Card
@@ -44,7 +42,7 @@ export function LocalProviderCard({
           <span className={styles.cardName}>
             {provider.name}
             <Tag color="purple" style={{ marginLeft: 8, fontSize: 11 }}>
-              {t("models.local")}
+              Local
             </Tag>
           </span>
           <div className={styles.statusContainer}>
@@ -71,17 +69,17 @@ export function LocalProviderCard({
 
         <div className={styles.cardInfo}>
           <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>{t("models.localType")}:</span>
+            <span className={styles.infoLabel}>Type:</span>
             <span className={styles.infoValue}>
-              {t("models.localEmbedded")}
+              Embedded (in-process)
             </span>
           </div>
           <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>{t("models.model")}:</span>
+            <span className={styles.infoLabel}>Model:</span>
             <span className={styles.infoValue}>
               {totalCount > 0
-                ? t("models.modelsCount", { count: totalCount })
-                : t("models.localDownloadFirst")}
+                ? `${totalCount} models`
+                : "Download a model first"}
             </span>
           </div>
         </div>
@@ -98,7 +96,7 @@ export function LocalProviderCard({
           className={styles.configBtn}
           icon={<AppstoreOutlined />}
         >
-          {t("models.manageModels")}
+          Models
         </Button>
       </div>
 

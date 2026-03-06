@@ -2,10 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { message } from "@agentscope-ai/design";
 import api from "../../../api";
 import type { MCPClientInfo } from "../../../api/types";
-import { useTranslation } from "react-i18next";
 
 export function useMCP() {
-  const { t } = useTranslation();
   const [clients, setClients] = useState<MCPClientInfo[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -16,11 +14,11 @@ export function useMCP() {
       setClients(data);
     } catch (error) {
       console.error("Failed to load MCP clients:", error);
-      message.error(t("mcp.loadError"));
+      message.error("Failed to load MCP clients");
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     loadClients();
@@ -47,16 +45,16 @@ export function useMCP() {
           client_key: key,
           client: clientData,
         });
-        message.success(t("mcp.createSuccess"));
+        message.success("MCP client created successfully");
         await loadClients();
         return true;
       } catch (error: any) {
-        const errorMsg = error?.message || t("mcp.createError");
+        const errorMsg = error?.message || "Failed to create MCP client";
         message.error(errorMsg);
         return false;
       }
     },
-    [t, loadClients],
+    [loadClients],
   );
 
   const updateClient = useCallback(
@@ -77,16 +75,16 @@ export function useMCP() {
     ) => {
       try {
         await api.updateMCPClient(key, updates);
-        message.success(t("mcp.updateSuccess"));
+        message.success("MCP client updated successfully");
         await loadClients();
         return true;
       } catch (error: any) {
-        const errorMsg = error?.message || t("mcp.updateError");
+        const errorMsg = error?.message || "Failed to update MCP client";
         message.error(errorMsg);
         return false;
       }
     },
-    [t, loadClients],
+    [loadClients],
   );
 
   const toggleEnabled = useCallback(
@@ -94,27 +92,27 @@ export function useMCP() {
       try {
         await api.toggleMCPClient(client.key);
         message.success(
-          client.enabled ? t("mcp.disableSuccess") : t("mcp.enableSuccess"),
+          client.enabled ? "MCP client disabled successfully" : "MCP client enabled successfully",
         );
         await loadClients();
       } catch (error) {
-        message.error(t("mcp.toggleError"));
+        message.error("Failed to toggle MCP client status");
       }
     },
-    [t, loadClients],
+    [loadClients],
   );
 
   const deleteClient = useCallback(
     async (client: MCPClientInfo) => {
       try {
         await api.deleteMCPClient(client.key);
-        message.success(t("mcp.deleteSuccess"));
+        message.success("MCP client deleted successfully");
         await loadClients();
       } catch (error) {
-        message.error(t("mcp.deleteError"));
+        message.error("Failed to delete MCP client");
       }
     },
-    [t, loadClients],
+    [loadClients],
   );
 
   return {

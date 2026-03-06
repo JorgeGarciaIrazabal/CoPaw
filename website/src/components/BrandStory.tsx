@@ -2,14 +2,12 @@
  * Brand story: Why CoPaw? Name explanation in a quiet, emotional corner.
  */
 import { motion } from "motion/react";
-import { t, type Lang } from "../i18n";
 
 interface BrandStoryProps {
-  lang: Lang;
   delay?: number;
 }
 
-export function BrandStory({ lang, delay = 0 }: BrandStoryProps) {
+export function BrandStory({ delay = 0 }: BrandStoryProps) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 16 }}
@@ -39,7 +37,7 @@ export function BrandStory({ lang, delay = 0 }: BrandStoryProps) {
             letterSpacing: "0.02em",
           }}
         >
-          {t(lang, "brandstory.title")}
+          Why CoPaw?
         </h2>
         <p
           style={{
@@ -49,7 +47,7 @@ export function BrandStory({ lang, delay = 0 }: BrandStoryProps) {
             lineHeight: 1.7,
           }}
         >
-          {t(lang, "brandstory.para1")}
+          CoPaw represents both a Co Personal Agent Workstation and a "co-paw"—a partner always by your side.
         </p>
         <p
           style={{
@@ -59,7 +57,7 @@ export function BrandStory({ lang, delay = 0 }: BrandStoryProps) {
             lineHeight: 1.7,
           }}
         >
-          {t(lang, "brandstory.para2")}
+          More than just a cold tool, CoPaw is a warm "little paw" always ready to lend a hand (or a paw!). It is the ultimate teammate for your digital life.
         </p>
       </div>
     </motion.section>

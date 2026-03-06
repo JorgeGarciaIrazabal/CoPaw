@@ -1,16 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
-import type { Lang } from "../i18n";
-import { t } from "../i18n";
-
 interface DocSearchProps {
-  lang: Lang;
   /** When on search page, pass the current q so input shows it */
   initialQuery?: string;
 }
 
-export function DocSearch({ lang, initialQuery = "" }: DocSearchProps) {
+export function DocSearch({ initialQuery = "" }: DocSearchProps) {
   const [inputValue, setInputValue] = useState(initialQuery);
   const navigate = useNavigate();
 
@@ -58,8 +54,8 @@ export function DocSearch({ lang, initialQuery = "" }: DocSearchProps) {
               runSearch();
             }
           }}
-          placeholder={t(lang, "docs.searchPlaceholder")}
-          aria-label={t(lang, "docs.searchPlaceholder")}
+          placeholder="Search docs"
+          aria-label="Search docs"
           style={{
             flex: 1,
             minWidth: 0,

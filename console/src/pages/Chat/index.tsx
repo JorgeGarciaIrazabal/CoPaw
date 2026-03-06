@@ -5,7 +5,6 @@ import {
 import { useMemo, useState } from "react";
 import { Modal, Button, Result } from "antd";
 import { ExclamationCircleOutlined, SettingOutlined } from "@ant-design/icons";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import sessionApi from "./sessionApi";
 import { useLocalStorageState } from "ahooks";
@@ -27,7 +26,6 @@ declare const window: CustomWindow;
 type OptionsConfig = DefaultConfig;
 
 export default function ChatPage() {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const [showModelPrompt, setShowModelPrompt] = useState(false);
   const [optionsConfig] = useLocalStorageState<OptionsConfig>(
@@ -149,11 +147,11 @@ export default function ChatPage() {
       <Modal open={showModelPrompt} closable={false} footer={null} width={480}>
         <Result
           icon={<ExclamationCircleOutlined style={{ color: "#faad14" }} />}
-          title={t("modelConfig.promptTitle")}
-          subTitle={t("modelConfig.promptMessage")}
+          title="LLM Model Required"
+          subTitle="Chat requires an LLM model to function. Without a configured model, conversations and messages cannot be sent to the backend for processing and storage, and will be lost after a page refresh. Would you like to configure a model now?"
           extra={[
             <Button key="skip" onClick={handleSkipConfiguration}>
-              {t("modelConfig.skipButton")}
+              Skip
             </Button>,
             <Button
               key="configure"
@@ -161,7 +159,7 @@ export default function ChatPage() {
               icon={<SettingOutlined />}
               onClick={handleConfigureModel}
             >
-              {t("modelConfig.configureButton")}
+              Configure Model
             </Button>,
           ]}
         />

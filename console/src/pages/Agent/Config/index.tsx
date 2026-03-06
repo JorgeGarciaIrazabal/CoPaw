@@ -6,13 +6,11 @@ import {
   Card,
   message,
 } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 import api from "../../../api";
 import styles from "./index.module.less";
 import type { AgentsRunningConfig } from "../../../api/types";
 
 function AgentConfigPage() {
-  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -31,7 +29,7 @@ function AgentConfigPage() {
       form.setFieldsValue(config);
     } catch (err) {
       const errMsg =
-        err instanceof Error ? err.message : t("agentConfig.loadFailed");
+        err instanceof Error ? err.message : "Failed to load configuration";
       setError(errMsg);
     } finally {
       setLoading(false);
@@ -43,13 +41,13 @@ function AgentConfigPage() {
       const values = await form.validateFields();
       setSaving(true);
       await api.updateAgentRunningConfig(values as AgentsRunningConfig);
-      message.success(t("agentConfig.saveSuccess"));
+      message.success("Configuration saved successfully");
     } catch (err) {
       if (err instanceof Error && "errorFields" in err) {
         return;
       }
       const errMsg =
-        err instanceof Error ? err.message : t("agentConfig.saveFailed");
+        err instanceof Error ? err.message : "Failed to save configuration";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -64,7 +62,7 @@ function AgentConfigPage() {
     <div className={styles.page}>
       {loading && (
         <div className={styles.centerState}>
-          <span className={styles.stateText}>{t("common.loading")}</span>
+          <span className={styles.stateText}>Loading...</span>
         </div>
       )}
 
@@ -72,7 +70,7 @@ function AgentConfigPage() {
         <div className={styles.centerState}>
           <span className={styles.stateTextError}>{error}</span>
           <Button size="small" onClick={fetchConfig} style={{ marginTop: 12 }}>
-            {t("environments.retry")}
+            Retry
           </Button>
         </div>
       )}
@@ -80,54 +78,54 @@ function AgentConfigPage() {
       <div style={{ display: loading || error ? "none" : "block" }}>
         <div className={styles.header}>
           <div>
-            <h1 className={styles.title}>{t("agentConfig.title")}</h1>
-            <p className={styles.description}>{t("agentConfig.description")}</p>
+            <h1 className={styles.title}>Configuration</h1>
+            <p className={styles.description}>Configure agent runtime parameters</p>
           </div>
         </div>
 
         <Card className={styles.formCard}>
           <Form form={form} layout="vertical" className={styles.form}>
             <Form.Item
-              label={t("agentConfig.maxIters")}
+              label="Max Iterations"
               name="max_iters"
               rules={[
-                { required: true, message: t("agentConfig.maxItersRequired") },
+                { required: true, message: "Max iterations is required" },
                 {
                   type: "number",
                   min: 1,
-                  message: t("agentConfig.maxItersMin"),
+                  message: "Max iterations must be at least 1",
                 },
               ]}
-              tooltip={t("agentConfig.maxItersTooltip")}
+              tooltip="Maximum number of reasoning-acting iterations for ReAct agent"
             >
               <InputNumber
                 style={{ width: "100%" }}
                 min={1}
-                placeholder={t("agentConfig.maxItersPlaceholder")}
+                placeholder="Enter max iterations"
               />
             </Form.Item>
 
             <Form.Item
-              label={t("agentConfig.maxInputLength")}
+              label="Max Input Length"
               name="max_input_length"
               rules={[
                 {
                   required: true,
-                  message: t("agentConfig.maxInputLengthRequired"),
+                  message: "Max input length is required",
                 },
                 {
                   type: "number",
                   min: 1000,
-                  message: t("agentConfig.maxInputLengthMin"),
+                  message: "Max input length must be at least 1000",
                 },
               ]}
-              tooltip={t("agentConfig.maxInputLengthTooltip")}
+              tooltip="Maximum input length (tokens) for the model context window"
             >
               <InputNumber
                 style={{ width: "100%" }}
                 min={1000}
                 step={1024}
-                placeholder={t("agentConfig.maxInputLengthPlaceholder")}
+                placeholder="Enter max input length"
               />
             </Form.Item>
 
@@ -137,10 +135,10 @@ function AgentConfigPage() {
                 disabled={saving}
                 style={{ marginRight: 8 }}
               >
-                {t("common.reset")}
+                Reset
               </Button>
               <Button type="primary" onClick={handleSave} loading={saving}>
-                {t("common.save")}
+                Save
               </Button>
             </Form.Item>
           </Form>

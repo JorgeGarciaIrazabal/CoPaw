@@ -2,7 +2,6 @@ import { Card, Button, Modal, Tooltip } from "@agentscope-ai/design";
 import { DeleteOutlined } from "@ant-design/icons";
 import { Server } from "lucide-react";
 import type { MCPClientInfo } from "../../../../api/types";
-import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import styles from "../index.module.less";
 
@@ -25,7 +24,6 @@ export function MCPClientCard({
   onMouseEnter,
   onMouseLeave,
 }: MCPClientCardProps) {
-  const { t } = useTranslation();
   const [jsonModalOpen, setJsonModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [editedJson, setEditedJson] = useState("");
@@ -114,7 +112,7 @@ export function MCPClientCard({
                 client.enabled ? styles.enabled : styles.disabled
               }`}
             >
-              {client.enabled ? t("common.enabled") : t("common.disabled")}
+              {client.enabled ? "Enabled" : "Disabled"}
             </span>
           </div>
         </div>
@@ -130,7 +128,7 @@ export function MCPClientCard({
             onClick={handleToggleClick}
             className={styles.actionButton}
           >
-            {client.enabled ? t("common.disable") : t("common.enable")}
+            {client.enabled ? "Disable" : "Enable"}
           </Button>
 
           <Button
@@ -146,15 +144,15 @@ export function MCPClientCard({
       </Card>
 
       <Modal
-        title={t("common.confirm")}
+        title="Confirm"
         open={deleteModalOpen}
         onOk={confirmDelete}
         onCancel={() => setDeleteModalOpen(false)}
-        okText={t("common.confirm")}
-        cancelText={t("common.cancel")}
+        okText="Confirm"
+        cancelText="Cancel"
         okButtonProps={{ danger: true }}
       >
-        <p>{t("mcp.deleteConfirm")}</p>
+        <p>Are you sure you want to delete this MCP client?</p>
       </Modal>
 
       <Modal
@@ -167,15 +165,15 @@ export function MCPClientCard({
               onClick={() => setJsonModalOpen(false)}
               style={{ marginRight: 8 }}
             >
-              {t("common.cancel")}
+              Cancel
             </Button>
             {isEditing ? (
               <Button type="primary" onClick={handleSaveJson}>
-                {t("common.save")}
+                Save
               </Button>
             ) : (
               <Button type="primary" onClick={() => setIsEditing(true)}>
-                {t("common.edit")}
+                Edit
               </Button>
             )}
           </div>

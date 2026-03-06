@@ -1,5 +1,4 @@
 import { Input, Select } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 import styles from "../index.module.less";
 
 interface FilterBarProps {
@@ -17,12 +16,10 @@ export function FilterBar({
   onUserIdChange,
   onChannelChange,
 }: FilterBarProps) {
-  const { t } = useTranslation();
-
   return (
     <div className={styles.filterBar}>
       <Input
-        placeholder={t("sessions.filterUserId")}
+        placeholder="Filter by User ID"
         value={filterUserId}
         onChange={(e) => onUserIdChange(e.target.value)}
         allowClear
@@ -30,7 +27,7 @@ export function FilterBar({
         style={{ width: 200 }}
       />
       <Select
-        placeholder={t("sessions.filterChannel")}
+        placeholder="Filter by Channel"
         value={filterChannel || undefined}
         onChange={(value) => onChannelChange(value || "")}
         allowClear

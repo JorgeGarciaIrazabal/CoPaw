@@ -4,10 +4,8 @@ import { UploadOutlined, DownloadOutlined } from "@ant-design/icons";
 import { Button, Tooltip, message } from "@agentscope-ai/design";
 import { workspaceApi } from "../../../api/modules/workspace";
 import { useRef } from "react";
-import { useTranslation } from "react-i18next";
 
 export default function WorkspacePage() {
-  const { t } = useTranslation();
   const {
     files,
     selectedFile,
@@ -38,11 +36,11 @@ export default function WorkspacePage() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-      message.success(t("workspace.downloadSuccess"));
+      message.success("Workspace downloaded successfully");
     } catch (error) {
       console.error("Download failed:", error);
       message.error(
-        t("workspace.downloadFailed") + ": " + (error as Error).message,
+        "Workspace download failed" + ": " + (error as Error).message,
       );
     }
   };
@@ -55,7 +53,7 @@ export default function WorkspacePage() {
 
     // Check if file is zip format
     if (!file.name.toLowerCase().endsWith(".zip")) {
-      message.error(t("workspace.zipOnly"));
+      message.error("Only .zip files are supported for upload");
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -65,9 +63,7 @@ export default function WorkspacePage() {
     const maxSize = 100 * 1024 * 1024;
     if (file.size > maxSize) {
       message.error(
-        t("workspace.fileSizeExceeded", {
-          size: (file.size / (1024 * 1024)).toFixed(2),
-        }),
+        `File size exceeds 100MB limit. Current file: ${(file.size / (1024 * 1024)).toFixed(2)}MB`,
       );
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -78,14 +74,14 @@ export default function WorkspacePage() {
     try {
       const result = await workspaceApi.uploadFile(file);
       if (result.success) {
-        message.success(t("workspace.uploadSuccess"));
+        message.success("File uploaded successfully");
       } else {
-        message.error(t("workspace.uploadFailed") + ": " + result.message);
+        message.error("File upload failed" + ": " + result.message);
       }
     } catch (error) {
       console.error("Upload failed:", error);
       message.error(
-        t("workspace.uploadFailed") + ": " + (error as Error).message,
+        "File upload failed" + ": " + (error as Error).message,
       );
     } finally {
       // Clear input value to allow re-uploading the same file
@@ -102,18 +98,18 @@ export default function WorkspacePage() {
   return (
     <div className={styles.agentsPage}>
       <div className={styles.header}>
-        <h1 className={styles.title}>{t("workspace.title")}</h1>
+        <h1 className={styles.title}>WorkSpace</h1>
         <div className={styles.workspaceInfo}>
           <p className={styles.workspacePath}>
-            {t("workspace.workspacePath")}{" "}
+            Workspace:{" "}
             {workspacePath ||
               (files.length === 0
-                ? t("workspace.noFiles")
-                : t("common.loading"))}
+                ? "No files"
+                : "Loading...")}
           </p>
           <div className={styles.actionButtons}>
             <Tooltip
-              title={t("workspace.uploadTooltip")}
+              title="Bootstrap persona, identity, and tool guidance. (ZIP files only, max 100MB)"
               placement="top"
               mouseEnterDelay={0.5}
             >
@@ -122,7 +118,7 @@ export default function WorkspacePage() {
                 onClick={handleUploadClick}
                 icon={<UploadOutlined />}
               >
-                {t("common.upload")}
+                Upload
               </Button>
             </Tooltip>
             <Button
@@ -130,7 +126,7 @@ export default function WorkspacePage() {
               onClick={handleDownload}
               icon={<DownloadOutlined />}
             >
-              {t("common.download")}
+              Download
             </Button>
           </div>
         </div>
@@ -159,7 +155,7 @@ export default function WorkspacePage() {
         />
       </div>
 
-      <p className={styles.attribution}>{t("workspace.attribution")}</p>
+      <p className={styles.attribution}>Workspace design partly inspired by the OpenClaw project — thank you! 🐾</p>
 
       {/* Hidden file input - only accepts .zip files up to 100MB */}
       <input

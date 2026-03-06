@@ -1,5 +1,4 @@
 import { Card, Tooltip } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 import { getChannelLabel, type ChannelKey } from "./constants";
 import styles from "../index.module.less";
 
@@ -20,7 +19,6 @@ export function ChannelCard({
   onMouseEnter,
   onMouseLeave,
 }: ChannelCardProps) {
-  const { t } = useTranslation();
   const enabled = Boolean(config.enabled);
   const isBuiltin = Boolean(config.isBuiltin);
   const label = getChannelLabel(channelKey);
@@ -49,9 +47,9 @@ export function ChannelCard({
           <div className={styles.cardTitleRow}>
             <div className={styles.cardTitle}>{label}</div>
             {isBuiltin ? (
-              <span className={styles.builtinTag}>{t("channels.builtin")}</span>
+              <span className={styles.builtinTag}>Built-in</span>
             ) : (
-              <span className={styles.customTag}>{t("channels.custom")}</span>
+              <span className={styles.customTag}>Custom</span>
             )}
           </div>
         </Tooltip>
@@ -62,23 +60,23 @@ export function ChannelCard({
               enabled ? styles.enabled : styles.disabled
             }`}
           />
-          <div>{enabled ? t("common.enabled") : t("common.disabled")}</div>
+          <div>{enabled ? "Enabled" : "Disabled"}</div>
         </div>
       </div>
 
       <div className={styles.cardDescription}>
         {channelKey === "voice" ? (
           <>
-            {t("channels.phoneNumber")}: {phoneNumber || t("channels.notSet")}
+            Phone Number: {phoneNumber || "Not set"}
           </>
         ) : (
           <>
-            {t("channels.botPrefix")}: {botPrefix || t("channels.notSet")}
+            Bot Prefix: {botPrefix || "Not set"}
           </>
         )}
       </div>
 
-      <div className={styles.cardHint}>{t("channels.clickCardToEdit")}</div>
+      <div className={styles.cardHint}>Click card to edit</div>
     </Card>
   );
 }

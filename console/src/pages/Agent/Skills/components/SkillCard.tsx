@@ -11,7 +11,6 @@ import {
   CodeFilled,
 } from "@ant-design/icons";
 import type { SkillSpec } from "../../../../api/types";
-import { useTranslation } from "react-i18next";
 import styles from "../index.module.less";
 
 interface SkillCardProps {
@@ -83,7 +82,6 @@ export function SkillCard({
   onToggleEnabled,
   onDelete,
 }: SkillCardProps) {
-  const { t } = useTranslation();
   const isCustomized = skill.source === "customized";
 
   const handleDeleteClick = (e: React.MouseEvent) => {
@@ -127,18 +125,18 @@ export function SkillCard({
                 skill.enabled ? styles.enabled : styles.disabled
               }`}
             >
-              {skill.enabled ? t("common.enabled") : t("common.disabled")}
+              {skill.enabled ? "Enabled" : "Disabled"}
             </span>
           </div>
         </div>
 
         <div className={styles.infoSection}>
-          <div className={styles.infoLabel}>{t("skills.source")}</div>
+          <div className={styles.infoLabel}>Source</div>
           <code className={styles.infoCode}>{skill.source}</code>
         </div>
 
         <div className={styles.infoSection}>
-          <div className={styles.infoLabel}>{t("skills.path")}</div>
+          <div className={styles.infoLabel}>Path</div>
           <code className={`${styles.infoCode} ${styles.path}`}>
             {skill.path}
           </code>
@@ -152,7 +150,7 @@ export function SkillCard({
           onClick={onToggleEnabled}
           className={styles.actionButton}
         >
-          {skill.enabled ? t("common.disable") : t("common.enable")}
+          {skill.enabled ? "Disable" : "Enable"}
         </Button>
 
         {isCustomized && onDelete && (

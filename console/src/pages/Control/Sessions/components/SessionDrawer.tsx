@@ -1,5 +1,4 @@
 import { Drawer, Form, Input, Button } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 import type { FormInstance } from "antd";
 import type { Session } from "./constants";
 
@@ -18,13 +17,11 @@ export function SessionDrawer({
   onClose,
   onSubmit,
 }: SessionDrawerProps) {
-  const { t } = useTranslation();
-
   return (
     <Drawer
       width={520}
       placement="right"
-      title={t("sessions.editSession")}
+      title="Edit Session"
       open={open}
       onClose={onClose}
       destroyOnClose
@@ -67,9 +64,9 @@ export function SessionDrawer({
               marginTop: 16,
             }}
           >
-            <Button onClick={onClose}>{t("common.cancel")}</Button>
+            <Button onClick={onClose}>Cancel</Button>
             <Button type="primary" htmlType="submit">
-              {t("common.save")}
+              Save
             </Button>
           </div>
         </Form.Item>

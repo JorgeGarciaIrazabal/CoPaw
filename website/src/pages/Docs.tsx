@@ -3,8 +3,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  createContext,
-  useContext,
 } from "react";
 import {
   Link,
@@ -49,18 +47,9 @@ import { MermaidBlock } from "../components/MermaidBlock";
 import { DocSearch } from "../components/DocSearch";
 import { DocSearchResults } from "../components/DocSearchResults";
 import type { SiteConfig } from "../config";
-import { type Lang, t } from "../i18n";
 /* Code block theme: defined in index.css for high contrast */
 
-const LangContext = createContext<Lang>("en");
-
-function CodeBlockWithCopy({
-  children,
-  lang,
-}: {
-  children: React.ReactNode;
-  lang: Lang;
-}) {
+function CodeBlockWithCopy({ children }: { children: React.ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const handleCopy = () => {
@@ -77,18 +66,18 @@ function CodeBlockWithCopy({
         type="button"
         className="docs-code-copy"
         onClick={handleCopy}
-        aria-label={t(lang, "docs.copy")}
-        title={t(lang, "docs.copy")}
+        aria-label="Copy"
+        title="Copy"
       >
         {copied ? (
           <>
             <Check size={14} aria-hidden />
-            <span>{t(lang, "docs.copied")}</span>
+            <span>Copied</span>
           </>
         ) : (
           <>
             <Copy size={14} aria-hidden />
-            <span>{t(lang, "docs.copy")}</span>
+            <span>Copy</span>
           </>
         )}
       </button>
@@ -228,27 +217,7 @@ const ALL_SLUGS = [
   "comparison", // Hidden page, accessible only via FAQ link
 ];
 
-const DOC_TITLES: Record<Lang, Record<string, string>> = {
-  zh: {
-    "docs.intro": "项目介绍",
-    "docs.quickstart": "快速开始",
-    "docs.console": "控制台",
-    "docs.models": "模型",
-    "docs.channels": "频道配置",
-    "docs.heartbeat": "心跳",
-    "docs.cli": "CLI",
-    "docs.skills": "Skills",
-    "docs.mcp": "MCP",
-    "docs.memory": "记忆",
-    "docs.compact": "压缩",
-    "docs.config": "配置与工作目录",
-    "docs.commands": "魔法命令",
-    "docs.faq": "FAQ 常见问题",
-    "docs.community": "问题反馈与交流",
-    "docs.contributing": "开源与贡献",
-    "docs.roadmap": "路线图",
-  },
-  en: {
+const DOC_TITLES: Record<string, string> = {
     "docs.intro": "Introduction",
     "docs.quickstart": "Quick start",
     "docs.console": "Console",
@@ -266,16 +235,13 @@ const DOC_TITLES: Record<Lang, Record<string, string>> = {
     "docs.community": "Bug reports & community",
     "docs.contributing": "Open source & contribution",
     "docs.roadmap": "Roadmap",
-  },
 };
 
 interface DocsProps {
   config: SiteConfig;
-  lang: Lang;
-  onLangClick: () => void;
 }
 
-export function Docs({ config, lang, onLangClick }: DocsProps) {
+export function Docs({ config }: DocsProps) {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -340,7 +306,7 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
     }
     setContent("");
     let cancelled = false;
-    const langSuffix = lang === "zh" ? "zh" : "en";
+    const langSuffix = "en";
     const base = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "") || "";
     const url = `${base}/docs/${activeSlug}.${langSuffix}.md`;
     fetch(url)
@@ -364,7 +330,7 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
     return () => {
       cancelled = true;
     };
-  }, [activeSlug, lang, navigate, isSearchPage]);
+  }, [activeSlug, navigate, isSearchPage]);
 
   useEffect(() => {
     if (toc.length === 0) return;
@@ -446,7 +412,7 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
           >
             <Menu size={24} />
           </button>
-          <DocSearch lang={lang} initialQuery={isSearchPage ? searchQ : ""} />
+          <DocSearch initialQuery={isSearchPage ? searchQ : ""} />
           <nav style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {DOC_SLUGS.map((entry) => {
               const { slug: s, titleKey, children } = entry;
@@ -517,7 +483,7 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
                               strokeWidth={1.5}
                               aria-hidden
                             />
-                            {DOC_TITLES[lang][ct] ?? ct}
+                            {DOC_TITLES[ct] ?? ct}
                             {activeSlug === cs && (
                               <ChevronRight
                                 size={14}
@@ -537,12 +503,12 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
         <main className="docs-main">
           <div className="docs-content-scroll" ref={articleRef}>
             {isSearchPage ? (
-              <DocSearchResults lang={lang} query={searchQ} />
+              <DocSearchResults query={searchQ} />
             ) : (
               <>
                 <article className="docs-content">
                   {activeSlug === "faq" ? (
-                    <LangContext.Provider value={lang}>
+                    <>
                       {faqData.intro ? (
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
@@ -623,17 +589,16 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
                           );
                         })}
                       </div>
-                    </LangContext.Provider>
+                    </>
                   ) : (
-                    <LangContext.Provider value={lang}>
+                    <>
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         rehypePlugins={[rehypeRaw, rehypeHighlight]}
                         components={{
                           pre: ({ children, ...props }) => {
-                            const langCtx = useContext(LangContext);
                             return (
-                              <CodeBlockWithCopy lang={langCtx}>
+                              <CodeBlockWithCopy>
                                 <pre {...props}>{children}</pre>
                               </CodeBlockWithCopy>
                             );
@@ -719,14 +684,14 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
                       >
                         {content}
                       </ReactMarkdown>
-                    </LangContext.Provider>
+                    </>
                   )}
                 </article>
                 <footer
                   className="docs-page-footer"
                   aria-label="Document footer"
                 >
-                  <Footer lang={lang} />
+                  <Footer />
                 </footer>
               </>
             )}
@@ -772,10 +737,10 @@ export function Docs({ config, lang, onLangClick }: DocsProps) {
           onClick={() =>
             articleRef.current?.scrollTo({ top: 0, behavior: "smooth" })
           }
-          aria-label={t(lang, "docs.backToTop")}
+          aria-label="Back to top"
         >
           <ArrowUp size={20} aria-hidden />
-          <span>{t(lang, "docs.backToTop")}</span>
+          <span>Back to top</span>
         </button>
       )}
       <style>{`

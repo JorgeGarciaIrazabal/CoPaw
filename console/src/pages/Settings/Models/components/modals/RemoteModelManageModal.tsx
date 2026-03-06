@@ -15,7 +15,6 @@ import {
 } from "@ant-design/icons";
 import type { ProviderInfo } from "../../../../../api/types";
 import api from "../../../../../api";
-import { useTranslation } from "react-i18next";
 import styles from "../../index.module.less";
 
 interface RemoteModelManageModalProps {
@@ -31,7 +30,6 @@ export function RemoteModelManageModal({
   onClose,
   onSaved,
 }: RemoteModelManageModalProps) {
-  const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
   const [discovering, setDiscovering] = useState(false);
@@ -53,7 +51,7 @@ export function RemoteModelManageModal({
 
   const doAddModel = async (id: string, name: string) => {
     await api.addModel(provider.id, { id, name });
-    message.success(t("models.modelAdded", { name }));
+    message.success(`Model "${name}" added`);
     form.resetFields();
     setAdding(false);
     onSaved();
@@ -75,12 +73,10 @@ export function RemoteModelManageModal({
         // Test failed – ask user whether to proceed anyway
         setSaving(false);
         Modal.confirm({
-          title: t("models.testConnectionFailed"),
-          content: t("models.modelTestFailedConfirm", {
-            message: testResult.message || t("models.modelTestFailed"),
-          }),
-          okText: t("models.addModel"),
-          cancelText: t("models.cancel"),
+          title: "Connection test failed",
+          content: `Model connection test failed: ${testResult.message || "Model validation failed, please check if the model ID is correct"}. Do you still want to add this model?`,
+          okText: "Add Model",
+          cancelText: "Cancel",
           onOk: async () => {
             setSaving(true);
             try {
@@ -89,7 +85,7 @@ export function RemoteModelManageModal({
               const errMsg =
                 error instanceof Error
                   ? error.message
-                  : t("models.modelAddFailed");
+                  : "Failed to add model";
               message.error(errMsg);
             } finally {
               setSaving(false);
@@ -104,7 +100,7 @@ export function RemoteModelManageModal({
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) return;
       const errMsg =
-        error instanceof Error ? error.message : t("models.modelAddFailed");
+        error instanceof Error ? error.message : "Failed to add model";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -118,15 +114,15 @@ export function RemoteModelManageModal({
         model_id: modelId,
       });
       if (result.success) {
-        message.success(result.message || t("models.testConnectionSuccess"));
+        message.success(result.message || "Connection test successful");
       } else {
-        message.warning(result.message || t("models.testConnectionFailed"));
+        message.warning(result.message || "Connection test failed");
       }
     } catch (error) {
       const errMsg =
         error instanceof Error
           ? error.message
-          : t("models.testConnectionError");
+          : "An error occurred while testing connection";
       message.error(errMsg);
     } finally {
       setTestingModelId(null);
@@ -135,24 +131,21 @@ export function RemoteModelManageModal({
 
   const handleRemoveModel = (modelId: string, modelName: string) => {
     Modal.confirm({
-      title: t("models.removeModel"),
-      content: t("models.removeModelConfirm", {
-        name: modelName,
-        provider: provider.name,
-      }),
-      okText: t("common.delete"),
+      title: "Remove",
+      content: `Remove model "${modelName}" from ${provider.name}?`,
+      okText: "Delete",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.removeModel(provider.id, modelId);
-          message.success(t("models.modelRemoved", { name: modelName }));
+          message.success(`Model "${modelName}" removed`);
           onSaved();
         } catch (error) {
           const errMsg =
-            error instanceof Error
-              ? error.message
-              : t("models.modelRemoveFailed");
+        error instanceof Error
+          ? error.message
+          : "Failed to remove model";
           message.error(errMsg);
         }
       },
@@ -170,30 +163,27 @@ export function RemoteModelManageModal({
     try {
       const result = await api.discoverModels(provider.id);
       if (!result.success) {
-        message.warning(result.message || t("models.discoverModelsFailed"));
+        message.warning(result.message || "Failed to discover models");
         return;
       }
 
       if (result.added_count > 0) {
         message.success(
-          t("models.autoDiscoveredAndAdded", {
-            count: result.models.length,
-            added: result.added_count,
-          }),
+          `Auto-discovered ${result.models.length} models and added ${result.added_count} new model(s)`,
         );
       } else if (result.models.length > 0) {
         message.info(
-          t("models.autoDiscoveredNoNew", { count: result.models.length }),
+          `Auto-discovered ${result.models.length} models; model list is already up to date`,
         );
       } else {
-        message.info(result.message || t("models.noModels"));
+        message.info(result.message || "No models");
       }
       onSaved();
     } catch (error) {
       const errMsg =
         error instanceof Error
           ? error.message
-          : t("models.discoverModelsFailed");
+          : "Failed to discover models";
       message.error(errMsg);
     } finally {
       setDiscovering(false);
@@ -210,13 +200,13 @@ export function RemoteModelManageModal({
 
   return (
     <Modal
-      title={t("models.manageModelsTitle", { provider: provider.name })}
+      title={`${provider.name} — Model Management`}
       open={open}
       onCancel={handleClose}
       footer={
         <div className={styles.modalFooter}>
           <div className={styles.modalFooterRight}>
-            <Button onClick={handleClose}>{t("models.cancel")}</Button>
+            <Button onClick={handleClose}>Cancel</Button>
           </div>
         </div>
       }
@@ -226,7 +216,7 @@ export function RemoteModelManageModal({
       {/* Model list */}
       <div className={styles.modelList}>
         {provider.models.length === 0 ? (
-          <div className={styles.modelListEmpty}>{t("models.noModels")}</div>
+          <div className={styles.modelListEmpty}>No models</div>
         ) : (
           provider.models.map((m) => {
             const isDeletable = extraModelIds.has(m.id);
@@ -243,7 +233,7 @@ export function RemoteModelManageModal({
                         color="blue"
                         style={{ fontSize: 11, marginRight: 4 }}
                       >
-                        {t("models.userAdded")}
+                        User-added
                       </Tag>
                       <Button
                         type="text"
@@ -253,7 +243,7 @@ export function RemoteModelManageModal({
                         loading={testingModelId === m.id}
                         style={{ marginRight: 4 }}
                       >
-                        {t("models.testConnection")}
+                        Test Connection
                       </Button>
                       <Button
                         type="text"
@@ -269,7 +259,7 @@ export function RemoteModelManageModal({
                         color="green"
                         style={{ fontSize: 11, marginRight: 4 }}
                       >
-                        {t("models.builtin")}
+                        Built-in
                       </Tag>
                       <Button
                         type="text"
@@ -278,7 +268,7 @@ export function RemoteModelManageModal({
                         onClick={() => handleTestModel(m.id)}
                         loading={testingModelId === m.id}
                       >
-                        {t("models.testConnection")}
+                        Test Connection
                       </Button>
                     </>
                   )}
@@ -295,18 +285,18 @@ export function RemoteModelManageModal({
           <Form form={form} layout="vertical" style={{ marginBottom: 0 }}>
             <Form.Item
               name="id"
-              label={t("models.modelIdLabel")}
-              rules={[{ required: true, message: t("models.modelIdLabel") }]}
+              label="Model ID"
+              rules={[{ required: true, message: "Model ID" }]}
               style={{ marginBottom: 12 }}
             >
-              <Input placeholder={t("models.modelIdPlaceholder")} />
+              <Input placeholder="e.g. gpt-4o, gemini-2.0-flash" />
             </Form.Item>
             <Form.Item
               name="name"
-              label={t("models.modelNameLabel")}
+              label="Model Name"
               style={{ marginBottom: 12 }}
             >
-              <Input placeholder={t("models.modelNamePlaceholder")} />
+              <Input placeholder="e.g. GPT-4o, Gemini 2.0 Flash" />
             </Form.Item>
             <div
               style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}
@@ -318,7 +308,7 @@ export function RemoteModelManageModal({
                   form.resetFields();
                 }}
               >
-                {t("models.cancel")}
+                Cancel
               </Button>
               <Button
                 type="primary"
@@ -326,7 +316,7 @@ export function RemoteModelManageModal({
                 loading={saving}
                 onClick={handleAddModel}
               >
-                {t("models.addModel")}
+                Add Model
               </Button>
             </div>
           </Form>
@@ -340,7 +330,7 @@ export function RemoteModelManageModal({
             disabled={!canDiscover}
             style={{ flex: 1 }}
           >
-            {t("models.discoverModels")}
+            Discover Models
           </Button>
           <Button
             type="dashed"
@@ -348,7 +338,7 @@ export function RemoteModelManageModal({
             onClick={() => setAdding(true)}
             style={{ flex: 1 }}
           >
-            {t("models.addModel")}
+            Add Model
           </Button>
         </div>
       )}

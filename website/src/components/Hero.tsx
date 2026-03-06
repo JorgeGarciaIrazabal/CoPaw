@@ -2,12 +2,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { CopawMascot } from "./CopawMascot";
-import { t, type Lang } from "../i18n";
 
 interface HeroProps {
   projectName: string;
   tagline: string;
-  lang: Lang;
   docsPath: string;
 }
 
@@ -26,8 +24,7 @@ const item = {
 
 export function Hero({
   projectName,
-  tagline: _tagline,
-  lang,
+  tagline,
   docsPath,
 }: HeroProps) {
   return (
@@ -83,7 +80,7 @@ export function Hero({
           fontWeight: 600,
         }}
       >
-        {t(lang, "hero.slogan")}
+        {tagline}
       </motion.p>
       <motion.p
         variants={item}
@@ -95,7 +92,7 @@ export function Hero({
           lineHeight: 1.6,
         }}
       >
-        {t(lang, "hero.sub")}
+        Your Personal AI Assistant; easy to install, deploy on your own machine or on the cloud; supports multiple chat apps with easily extensible capabilities.
       </motion.p>
       <motion.div variants={item} style={{ marginBottom: "var(--space-5)" }}>
         <Link
@@ -112,7 +109,7 @@ export function Hero({
             fontWeight: 600,
           }}
         >
-          {t(lang, "hero.cta")}
+          Read the docs
           <ArrowRight size={20} strokeWidth={2} aria-hidden />
         </Link>
       </motion.div>

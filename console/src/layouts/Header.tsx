@@ -1,6 +1,4 @@
 import { Layout, Space } from "antd";
-import LanguageSwitcher from "../components/LanguageSwitcher";
-import { useTranslation } from "react-i18next";
 import {
   FileTextOutlined,
   BookOutlined,
@@ -20,17 +18,17 @@ const NAV_URLS = {
 } as const;
 
 const keyToLabel: Record<string, string> = {
-  chat: "nav.chat",
-  channels: "nav.channels",
-  sessions: "nav.sessions",
-  "cron-jobs": "nav.cronJobs",
-  heartbeat: "nav.heartbeat",
-  skills: "nav.skills",
-  mcp: "nav.mcp",
-  "agent-config": "nav.agentConfig",
-  workspace: "nav.workspace",
-  models: "nav.models",
-  environments: "nav.environments",
+  chat: "Chat",
+  channels: "Channels",
+  sessions: "Sessions",
+  "cron-jobs": "Cron Jobs",
+  heartbeat: "Heartbeat",
+  skills: "Skills",
+  mcp: "MCP",
+  "agent-config": "Configuration",
+  workspace: "WorkSpace",
+  models: "Models",
+  environments: "Environments",
 };
 
 interface HeaderProps {
@@ -38,8 +36,6 @@ interface HeaderProps {
 }
 
 export default function Header({ selectedKey }: HeaderProps) {
-  const { t } = useTranslation();
-
   const handleNavClick = (url: string) => {
     if (url) {
       window.open(url, "_blank");
@@ -59,46 +55,45 @@ export default function Header({ selectedKey }: HeaderProps) {
       }}
     >
       <span style={{ fontSize: 18, fontWeight: 500 }}>
-        {t(keyToLabel[selectedKey] || "nav.chat")}
+        {keyToLabel[selectedKey] || "Chat"}
       </span>
       <Space size="middle">
-        <Tooltip title={t("header.changelog")}>
+        <Tooltip title="Changelog">
           <Button
             icon={<FileTextOutlined />}
             type="text"
             onClick={() => handleNavClick(NAV_URLS.changelog)}
           >
-            {t("header.changelog")}
+            Changelog
           </Button>
         </Tooltip>
-        <Tooltip title={t("header.docs")}>
+        <Tooltip title="Doc">
           <Button
             icon={<BookOutlined />}
             type="text"
             onClick={() => handleNavClick(NAV_URLS.docs)}
           >
-            {t("header.docs")}
+            Doc
           </Button>
         </Tooltip>
-        <Tooltip title={t("header.faq")}>
+        <Tooltip title="FAQ">
           <Button
             icon={<QuestionCircleOutlined />}
             type="text"
             onClick={() => handleNavClick(NAV_URLS.faq)}
           >
-            {t("header.faq")}
+            FAQ
           </Button>
         </Tooltip>
-        <Tooltip title={t("header.github")}>
+        <Tooltip title="GitHub">
           <Button
             icon={<GithubOutlined />}
             type="text"
             onClick={() => handleNavClick(NAV_URLS.github)}
           >
-            {t("header.github")}
+            GitHub
           </Button>
         </Tooltip>
-        <LanguageSwitcher />
       </Space>
     </AntHeader>
   );

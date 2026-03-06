@@ -1,5 +1,4 @@
 import { Button } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 import styles from "../../index.module.less";
 
 interface LoadingStateProps {
@@ -15,8 +14,6 @@ export function LoadingState({
   onRetry,
   className,
 }: LoadingStateProps) {
-  const { t } = useTranslation();
-
   return (
     <div className={`${styles.loading} ${className || ""}`}>
       <span
@@ -27,7 +24,7 @@ export function LoadingState({
       </span>
       {error && onRetry && (
         <Button onClick={onRetry} style={{ marginTop: 12 }}>
-          {t("models.retry")}
+          Retry
         </Button>
       )}
     </div>

@@ -9,7 +9,6 @@ import {
   ModelsSection,
   CustomProviderModal,
 } from "./components";
-import { useTranslation } from "react-i18next";
 import type { ProviderInfo } from "../../../api/types/provider";
 import styles from "./index.module.less";
 
@@ -18,7 +17,6 @@ import styles from "./index.module.less";
 /* ------------------------------------------------------------------ */
 
 function ModelsPage() {
-  const { t } = useTranslation();
   const { providers, activeModels, loading, error, fetchAll } = useProviders();
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [addProviderOpen, setAddProviderOpen] = useState(false);
@@ -57,15 +55,15 @@ function ModelsPage() {
   return (
     <div className={styles.page}>
       {loading ? (
-        <LoadingState message={t("models.loading")} />
+        <LoadingState message="Loading..." />
       ) : error ? (
         <LoadingState message={error} error onRetry={fetchAll} />
       ) : (
         <>
           {/* ---- LLM Section (top) ---- */}
           <PageHeader
-            title={t("models.llmTitle")}
-            description={t("models.llmDescription")}
+            title="LLM"
+            description="Choose the active LLM model from an authorized provider."
           />
           <ModelsSection
             providers={providers}
@@ -77,8 +75,8 @@ function ModelsPage() {
           <div className={styles.providersBlock}>
             <div className={styles.sectionHeaderRow}>
               <PageHeader
-                title={t("models.providersTitle")}
-                description={t("models.providersDescription")}
+                title="Providers"
+                description="Configure API keys and endpoints for each provider."
               />
               <Button
                 type="primary"
@@ -86,7 +84,7 @@ function ModelsPage() {
                 onClick={() => setAddProviderOpen(true)}
                 className={styles.addProviderBtn}
               >
-                {t("models.addProvider")}
+                Add Provider
               </Button>
             </div>
 
@@ -101,7 +99,7 @@ function ModelsPage() {
             {embeddedProviders.length > 0 && (
               <div className={styles.providerGroup}>
                 <h4 className={styles.providerGroupTitle}>
-                  {t("models.localEmbedded")}
+                  Embedded (in-process)
                 </h4>
                 <div className={styles.providerCards}>
                   {renderProviderCards(embeddedProviders)}

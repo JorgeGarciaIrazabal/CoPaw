@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from "react";
 import { Button, message, Switch, Input } from "@agentscope-ai/design";
 import { CopyOutlined } from "@ant-design/icons";
 import { XMarkdown } from "@ant-design/x-markdown";
-import { useTranslation } from "react-i18next";
 import type { CSSProperties } from "react";
 import { stripFrontmatter } from "../../utils/markdown";
 import styles from "./index.module.less";
@@ -51,7 +50,6 @@ export function MarkdownCopy({
   editable = false,
   onContentChange,
 }: MarkdownCopyProps) {
-  const { t } = useTranslation();
   const [isCopying, setIsCopying] = useState(false);
   const [editContent, setEditContent] = useState(content);
   const [localShowMarkdown, setLocalShowMarkdown] = useState(showMarkdown);
@@ -86,7 +84,7 @@ export function MarkdownCopy({
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(contentToCopy);
-        message.success(t("common.copied"));
+        message.success("Copied to clipboard");
       } else {
         const textArea = document.createElement("textarea");
         textArea.value = contentToCopy;
@@ -98,11 +96,11 @@ export function MarkdownCopy({
         textArea.select();
         document.execCommand("copy");
         textArea.remove();
-        message.success(t("common.copied"));
+        message.success("Copied to clipboard");
       }
     } catch (err) {
       console.error("Failed to copy text: ", err);
-      message.error(t("common.copyFailed"));
+      message.error("Failed to copy to clipboard");
     } finally {
       setIsCopying(false);
     }
@@ -143,7 +141,7 @@ export function MarkdownCopy({
 
   const defaultTextareaProps = {
     rows: 12,
-    placeholder: t("common.contentPlaceholder"),
+    placeholder: "Enter content...",
     ...textareaProps,
   };
 
@@ -151,10 +149,10 @@ export function MarkdownCopy({
     <div className={styles.markdownCopy}>
       {showControls && (
         <div className={styles.controls}>
-          <div>{t("common.content")}</div>
+          <div>Content</div>
           <div className={styles.controlGroup}>
             <div className={styles.previewToggle}>
-              <span className={styles.previewLabel}>{t("common.preview")}</span>
+              <span className={styles.previewLabel}>Preview</span>
               <Switch
                 checked={localShowMarkdown}
                 onChange={handleShowMarkdownChange}

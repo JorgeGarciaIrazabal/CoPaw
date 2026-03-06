@@ -10,7 +10,6 @@ import {
 } from "antd";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -61,37 +60,7 @@ const KEY_TO_PATH: Record<string, string> = {
   "agent-config": "/agent-config",
 };
 
-const UPDATE_MD: Record<string, string> = {
-  zh: `### CoPaw如何更新
-
-要更新 CoPaw 到最新版本，可根据你的安装方式选择对应方法：
-
-1. 如果你使用的是一键安装脚本，直接重新运行安装命令即可自动升级。
-
-2. 如果你是通过 pip 安装，在终端中执行以下命令升级：
-
-\`\`\`
-pip install --upgrade copaw
-\`\`\`
-
-3. 如果你是从源码安装，进入项目目录并拉取最新代码后重新安装：
-
-\`\`\`
-cd CoPaw
-git pull origin main
-pip install -e .
-\`\`\`
-
-4. 如果你使用的是 Docker，拉取最新镜像并重启容器：
-
-\`\`\`
-docker pull agentscope/copaw:latest
-docker run -p 127.0.0.1:8088:8088 -v copaw-data:/app/working agentscope/copaw:latest
-\`\`\`
-
-升级后重启服务 copaw app。`,
-
-  en: `### How to update CoPaw
+const UPDATE_MD = `### How to update CoPaw
 
 To update CoPaw, use the method matching your installation type:
 
@@ -118,8 +87,7 @@ docker pull agentscope/copaw:latest
 docker run -p 127.0.0.1:8088:8088 -v copaw-data:/app/working agentscope/copaw:latest
 \`\`\`
 
-After upgrading, restart the service with \`copaw app\`.`,
-};
+After upgrading, restart the service with \`copaw app\`.`;
 
 interface SidebarProps {
   selectedKey: string;
@@ -127,7 +95,6 @@ interface SidebarProps {
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
-  const { t } = useTranslation();
 
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(text).then(() => {
@@ -137,9 +104,7 @@ function CopyButton({ text }: { text: string }) {
   }, [text]);
 
   return (
-    <Tooltip
-      title={copied ? t("common.copied", "Copied!") : t("common.copy", "Copy")}
-    >
+    <Tooltip title={copied ? "Copied!" : "Copy"}>
       <Button
         type="text"
         size="small"
@@ -159,7 +124,6 @@ function CopyButton({ text }: { text: string }) {
 
 export default function Sidebar({ selectedKey }: SidebarProps) {
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
   const [openKeys, setOpenKeys] = useState<string[]>(DEFAULT_OPEN_KEYS);
   const [version, setVersion] = useState<string>("");
@@ -204,87 +168,83 @@ export default function Sidebar({ selectedKey }: SidebarProps) {
   const handleOpenUpdateModal = () => {
     setUpdateMarkdown("");
     setUpdateModalOpen(true);
-    const lang = i18n.language?.startsWith("zh") ? "zh" : "en";
-    const url = `https://copaw.agentscope.io/docs/faq.${lang}.md`;
+    const url = "https://copaw.agentscope.io/docs/faq.en.md";
     fetch(url, { cache: "no-cache" })
       .then((res) => (res.ok ? res.text() : Promise.reject()))
       .then((text) => {
-        const zhPattern = /###\s*CoPaw如何更新[\s\S]*?(?=\n###|$)/;
         const enPattern = /###\s*How to update CoPaw[\s\S]*?(?=\n###|$)/;
-        const match = text.match(lang === "zh" ? zhPattern : enPattern);
-        setUpdateMarkdown(
-          match ? match[0].trim() : UPDATE_MD[lang] ?? UPDATE_MD.en,
-        );
+        const match = text.match(enPattern);
+        setUpdateMarkdown(match ? match[0].trim() : UPDATE_MD);
       })
       .catch(() => {
-        setUpdateMarkdown(UPDATE_MD[lang] ?? UPDATE_MD.en);
+        setUpdateMarkdown(UPDATE_MD);
       });
   };
 
   const menuItems: MenuProps["items"] = [
     {
       key: "chat-group",
-      label: t("nav.chat"),
+      label: "Chat",
       icon: <MessageSquare size={16} />,
       children: [
         {
           key: "chat",
-          label: t("nav.chat"),
+          label: "Chat",
           icon: <MessageCircle size={16} />,
         },
       ],
     },
     {
       key: "control-group",
-      label: t("nav.control"),
+      label: "Control",
       icon: <Radio size={16} />,
       children: [
-        { key: "channels", label: t("nav.channels"), icon: <Wifi size={16} /> },
+        { key: "channels", label: "Channels", icon: <Wifi size={16} /> },
         {
           key: "sessions",
-          label: t("nav.sessions"),
+          label: "Sessions",
           icon: <UsersRound size={16} />,
         },
         {
           key: "cron-jobs",
-          label: t("nav.cronJobs"),
+          label: "Cron Jobs",
           icon: <CalendarClock size={16} />,
         },
         {
           key: "heartbeat",
-          label: t("nav.heartbeat"),
+          label: "Heartbeat",
           icon: <Activity size={16} />,
         },
       ],
     },
     {
       key: "agent-group",
-      label: t("nav.agent"),
+      label: "Agent",
       icon: <Zap size={16} />,
       children: [
         {
           key: "workspace",
-          label: t("nav.workspace"),
+          label: "WorkSpace",
           icon: <Briefcase size={16} />,
         },
-        { key: "skills", label: t("nav.skills"), icon: <Sparkles size={16} /> },
-        { key: "mcp", label: t("nav.mcp"), icon: <Plug size={16} /> },
+        { key: "skills", label: "Skills", icon: <Sparkles size={16} /> },
+        { key: "mcp", label: "MCP", icon: <Plug size={16} /> },
         {
           key: "agent-config",
-          label: t("nav.agentConfig"),
+          label: "Configuration",
           icon: <Settings size={16} />,
         },
       ],
     },
     {
       key: "settings-group",
-      label: t("nav.settings"),
+      label: "Settings",
       icon: <Cpu size={16} />,
       children: [
-        { key: "models", label: t("nav.models"), icon: <Box size={16} /> },
+        { key: "models", label: "Models", icon: <Box size={16} /> },
         {
           key: "environments",
-          label: t("nav.environments"),
+          label: "Environments",
           icon: <Globe size={16} />,
         },
       ],
@@ -368,7 +328,7 @@ export default function Sidebar({ selectedKey }: SidebarProps) {
         onCancel={() => setUpdateModalOpen(false)}
         title={
           <h3 style={{ color: "#615ced" }}>
-            {t("sidebar.updateModal.title", { version: latestVersion })}
+            New version available: v{latestVersion}
           </h3>
         }
         width={680}
@@ -384,10 +344,10 @@ export default function Sidebar({ selectedKey }: SidebarProps) {
             }
             style={{ background: "#615ced", borderColor: "#615ced" }}
           >
-            {t("sidebar.updateModal.viewReleases")}
+            View Releases
           </Button>,
           <Button key="close" onClick={() => setUpdateModalOpen(false)}>
-            {t("sidebar.updateModal.close")}
+            Close
           </Button>,
         ]}
       >

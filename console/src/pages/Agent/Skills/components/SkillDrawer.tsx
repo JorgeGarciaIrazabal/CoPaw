@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { Drawer, Form, Input, Button, message } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 import type { FormInstance } from "antd";
 import type { SkillSpec } from "../../../../api/types";
 import { MarkdownCopy } from "../../../../components/MarkdownCopy/MarkdownCopy";
@@ -48,7 +47,6 @@ export function SkillDrawer({
   onSubmit,
   onContentChange,
 }: SkillDrawerProps) {
-  const { t } = useTranslation();
   const [showMarkdown, setShowMarkdown] = useState(true);
   const [contentValue, setContentValue] = useState("");
 
@@ -56,23 +54,23 @@ export function SkillDrawer({
     (_: unknown, value: string) => {
       const content = contentValue || value;
       if (!content || !content.trim()) {
-        return Promise.reject(new Error(t("skills.pleaseInputContent")));
+        return Promise.reject(new Error("Please input skill content"));
       }
       const fm = parseFrontmatter(content);
       if (!fm) {
-        return Promise.reject(new Error(t("skills.frontmatterRequired")));
+        return Promise.reject(new Error("Skills must start and end with ---"));
       }
       if (!fm.name) {
-        return Promise.reject(new Error(t("skills.frontmatterNameRequired")));
+        return Promise.reject(new Error("Skills missing required field : name"));
       }
       if (!fm.description) {
         return Promise.reject(
-          new Error(t("skills.frontmatterDescriptionRequired")),
+          new Error("Skills missing required field : description"),
         );
       }
       return Promise.resolve();
     },
-    [contentValue, t],
+    [contentValue],
   );
 
   useEffect(() => {
@@ -90,7 +88,7 @@ export function SkillDrawer({
 
   const handleSubmit = (values: { name: string; content: string }) => {
     if (editingSkill) {
-      message.warning(t("skills.editNotSupported"));
+      message.warning("Edit operation is not supported by backend API");
       onClose();
     } else {
       onSubmit({
@@ -116,7 +114,7 @@ export function SkillDrawer({
     <Drawer
       width={520}
       placement="right"
-      title={editingSkill ? t("skills.viewSkill") : t("skills.createSkill")}
+      title={editingSkill ? "View Skill" : "Create Skill"}
       open={open}
       onClose={onClose}
       destroyOnClose
@@ -127,9 +125,9 @@ export function SkillDrawer({
             <Form.Item
               name="name"
               label="Name"
-              rules={[{ required: true, message: t("skills.pleaseInputName") }]}
+              rules={[{ required: true, message: "Please input skill name" }]}
             >
-              <Input placeholder={t("skills.skillNamePlaceholder")} />
+              <Input placeholder="e.g., weather_query" />
             </Form.Item>
 
             <Form.Item
@@ -144,7 +142,7 @@ export function SkillDrawer({
                 editable={true}
                 onContentChange={handleContentChange}
                 textareaProps={{
-                  placeholder: t("skills.contentPlaceholder"),
+                  placeholder: "---\nname: <skill_name> (required)\ndescription: <skill description> (required)\nmetadata: { \"copaw\": { \"emoji\": \"🔧\" } }\n---\n\nSkill implementation content...\n\n# Example:\n# ---\n# name: cron\n# description: Manage cron jobs via copaw commands - create, query, pause, resume, delete tasks\n# metadata: { \"copaw\": { \"emoji\": \"⏰\" } }\n# ---",
                   rows: 12,
                 }}
               />
@@ -159,9 +157,9 @@ export function SkillDrawer({
                   marginTop: 16,
                 }}
               >
-                <Button onClick={onClose}>{t("common.cancel")}</Button>
+                <Button onClick={onClose}>Cancel</Button>
                 <Button type="primary" htmlType="submit">
-                  {t("skills.create")}
+                  Create
                 </Button>
               </div>
             </Form.Item>
@@ -204,7 +202,7 @@ export function SkillDrawer({
               }}
             >
               <p style={{ margin: 0, fontSize: 12, color: "#8c8c8c" }}>
-                {t("skills.editNote")}
+                Note: Backend API does not support editing skills. You can only view or toggle enable/disable status.
               </p>
             </div>
           </>

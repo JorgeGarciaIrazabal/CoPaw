@@ -1,6 +1,5 @@
 import { Checkbox, Button } from "@agentscope-ai/design";
 import { SparkDeleteLine } from "@agentscope-ai/icons";
-import { useTranslation } from "react-i18next";
 import styles from "../index.module.less";
 
 interface ToolbarProps {
@@ -32,8 +31,6 @@ export function Toolbar({
   onSave,
   className,
 }: ToolbarProps) {
-  const { t } = useTranslation();
-
   return (
     <div className={`${styles.toolbar} ${className || ""}`}>
       <div className={styles.toolbarLeft}>
@@ -46,13 +43,11 @@ export function Toolbar({
         )}
         <span className={styles.toolbarCount}>
           {someSelected
-            ? `${selectedSize} ${t("environments.of")} ${workingRowsLength} ${t(
-                "environments.selected",
-              )}`
+            ? `${selectedSize} of ${workingRowsLength} selected`
             : `${workingRowsLength} ${
                 workingRowsLength !== 1
-                  ? t("environments.variables")
-                  : t("environments.variable")
+                  ? "variables"
+                  : "variable"
               }`}
         </span>
       </div>
@@ -66,13 +61,13 @@ export function Toolbar({
             onClick={onRemoveSelected}
             disabled={saving}
           >
-            {t("common.delete")} ({selectedSize})
+            Delete ({selectedSize})
           </Button>
         )}
         {dirty && (
           <>
             <Button size="small" onClick={onReset} disabled={saving}>
-              {t("common.reset")}
+              Reset
             </Button>
             <Button
               type="primary"
@@ -80,7 +75,7 @@ export function Toolbar({
               loading={saving}
               onClick={onSave}
             >
-              {t("common.save")}
+              Save
             </Button>
           </>
         )}

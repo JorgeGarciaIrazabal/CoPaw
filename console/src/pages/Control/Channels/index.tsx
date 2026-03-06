@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Form, message } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 
 import api from "../../../api";
 import {
@@ -15,7 +14,6 @@ import styles from "./index.module.less";
 type FilterType = "all" | "builtin" | "custom";
 
 function ChannelsPage() {
-  const { t } = useTranslation();
   const { channels, orderedKeys, isBuiltin, loading, fetchChannels } =
     useChannels();
   const [filter, setFilter] = useState<FilterType>("all");
@@ -89,10 +87,10 @@ function ChannelsPage() {
       await fetchChannels();
 
       setDrawerOpen(false);
-      message.success(t("channels.configSaved"));
+      message.success("Configuration saved successfully");
     } catch (error) {
       console.error("❌ Failed to update channel config:", error);
-      message.error(t("channels.configFailed"));
+      message.error("Failed to save configuration");
     } finally {
       setSaving(false);
     }
@@ -101,17 +99,17 @@ function ChannelsPage() {
   const activeLabel = activeKey ? getChannelLabel(activeKey) : "";
 
   const FILTER_TABS: { key: FilterType; label: string }[] = [
-    { key: "all", label: t("channels.filterAll") },
-    { key: "builtin", label: t("channels.builtin") },
-    { key: "custom", label: t("channels.custom") },
+    { key: "all", label: "All" },
+    { key: "builtin", label: "Built-in" },
+    { key: "custom", label: "Custom" },
   ];
 
   return (
     <div className={styles.channelsPage}>
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.title}>{t("channels.title")}</h1>
-          <p className={styles.description}>{t("channels.description")}</p>
+          <h1 className={styles.title}>Channels</h1>
+          <p className={styles.description}>Manage and configure message channels</p>
         </div>
         <div className={styles.filterTabs}>
           {FILTER_TABS.map(({ key, label }) => (
@@ -130,7 +128,7 @@ function ChannelsPage() {
 
       {loading ? (
         <div className={styles.loading}>
-          <span className={styles.loadingText}>{t("channels.loading")}</span>
+          <span className={styles.loadingText}>Loading channels...</span>
         </div>
       ) : (
         <div className={styles.channelsGrid}>

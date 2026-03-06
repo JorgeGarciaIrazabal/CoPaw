@@ -7,7 +7,6 @@ import {
   message,
   Button,
 } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 import {
   createColumns,
   FilterBar,
@@ -19,7 +18,6 @@ import api from "../../../api";
 import styles from "./index.module.less";
 
 function SessionsPage() {
-  const { t } = useTranslation();
   const {
     sessions,
     loading,
@@ -79,11 +77,11 @@ function SessionsPage() {
 
   const handleDelete = (sessionId: string) => {
     Modal.confirm({
-      title: t("sessions.confirmDelete"),
-      content: t("sessions.deleteConfirm"),
-      okText: t("cronJobs.deleteText"),
+      title: "Confirm Delete",
+      content: "Are you sure you want to delete this session?",
+      okText: "Delete",
       okType: "primary",
-      cancelText: t("cronJobs.cancelText"),
+      cancelText: "Cancel",
       onOk: async () => {
         await deleteSession(sessionId);
       },
@@ -92,18 +90,16 @@ function SessionsPage() {
 
   const handleBatchDelete = () => {
     if (selectedRowKeys.length === 0) {
-      message.warning(t("sessions.batchDeleteConfirm", { count: 0 }));
+      message.warning("Are you sure you want to delete selected 0 sessions?");
       return;
     }
 
     Modal.confirm({
-      title: t("sessions.confirmDelete"),
-      content: t("sessions.batchDeleteConfirm", {
-        count: selectedRowKeys.length,
-      }),
-      okText: t("cronJobs.deleteText"),
+      title: "Confirm Delete",
+      content: `Are you sure you want to delete selected ${selectedRowKeys.length} sessions?`,
+      okText: "Delete",
       okType: "danger",
-      cancelText: t("cronJobs.cancelText"),
+      cancelText: "Cancel",
       onOk: async () => {
         const success = await batchDeleteSessions(selectedRowKeys as string[]);
         if (success) {
@@ -134,7 +130,6 @@ function SessionsPage() {
   const columns = createColumns({
     onEdit: handleEdit,
     onDelete: handleDelete,
-    t,
   });
 
   const rowSelection = {
@@ -148,12 +143,12 @@ function SessionsPage() {
     <div className={styles.sessionsPage}>
       <div className={styles.header}>
         <div className={styles.headerInfo}>
-          <h1 className={styles.title}>{t("sessions.title")}</h1>
-          <p className={styles.description}>{t("sessions.description")}</p>
+          <h1 className={styles.title}>Sessions</h1>
+          <p className={styles.description}>View and manage active chat sessions</p>
         </div>
         {selectedRowKeys.length > 0 && (
           <Button type="primary" danger onClick={handleBatchDelete}>
-            {t("sessions.batchDeleteButton")} ({selectedRowKeys.length})
+            Batch Delete ({selectedRowKeys.length})
           </Button>
         )}
       </div>
@@ -181,7 +176,7 @@ function SessionsPage() {
           scroll={{ x: 1500 }}
           pagination={{
             pageSize: 10,
-            showTotal: (total) => t("sessions.totalItems", { count: total }),
+            showTotal: (total) => `Total ${total} items`,
           }}
         />
       </Card>

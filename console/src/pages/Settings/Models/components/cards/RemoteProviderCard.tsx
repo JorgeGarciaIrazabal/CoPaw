@@ -9,7 +9,6 @@ import type { ProviderInfo, ActiveModelsInfo } from "../../../../../api/types";
 import { ProviderConfigModal } from "../modals/ProviderConfigModal";
 import { ModelManageModal } from "../modals/ModelManageModal";
 import api from "../../../../../api";
-import { useTranslation } from "react-i18next";
 import styles from "../../index.module.less";
 
 interface RemoteProviderCardProps {
@@ -29,28 +28,27 @@ export function RemoteProviderCard({
   onMouseEnter,
   onMouseLeave,
 }: RemoteProviderCardProps) {
-  const { t } = useTranslation();
   const [modalOpen, setModalOpen] = useState(false);
   const [modelManageOpen, setModelManageOpen] = useState(false);
 
   const handleDeleteProvider = (e: React.MouseEvent) => {
     e.stopPropagation();
     Modal.confirm({
-      title: t("models.deleteProvider"),
-      content: t("models.deleteProviderConfirm", { name: provider.name }),
-      okText: t("common.delete"),
+      title: "Delete Provider",
+      content: `Delete custom provider "${provider.name}" and all its models? This cannot be undone.`,
+      okText: "Delete",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.deleteCustomProvider(provider.id);
-          message.success(t("models.providerDeleted", { name: provider.name }));
+          message.success(`Provider "${provider.name}" deleted`);
           onSaved();
         } catch (error) {
           const errMsg =
             error instanceof Error
               ? error.message
-              : t("models.providerDeleteFailed");
+              : "Failed to delete provider";
           message.error(errMsg);
         }
       },
@@ -71,19 +69,19 @@ export function RemoteProviderCard({
 
   const providerTag = provider.is_custom ? (
     <Tag color="blue" style={{ marginLeft: 8, fontSize: 11 }}>
-      {t("models.custom")}
+      Custom
     </Tag>
   ) : (
     <Tag color="green" style={{ marginLeft: 8, fontSize: 11 }}>
-      {t("models.builtin")}
+      Built-in
     </Tag>
   );
 
   const statusLabel = isAvailable
-    ? t("models.providerAvailable")
+    ? "Ready (with models)"
     : isConfigured
-    ? t("models.providerNoModels")
-    : t("models.providerNotConfigured");
+    ? "Not Ready (no models)"
+    : "Not Ready (not configured)";
   const statusType = isAvailable
     ? "enabled"
     : isConfigured
@@ -141,7 +139,7 @@ export function RemoteProviderCard({
 
         <div className={styles.cardInfo}>
           <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>{t("models.baseURL")}:</span>
+            <span className={styles.infoLabel}>Base URL:</span>
             {provider.current_base_url ? (
               <span
                 className={styles.infoValue}
@@ -150,25 +148,25 @@ export function RemoteProviderCard({
                 {provider.current_base_url}
               </span>
             ) : (
-              <span className={styles.infoEmpty}>{t("models.notSet")}</span>
+              <span className={styles.infoEmpty}>Not set</span>
             )}
           </div>
           <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>{t("models.apiKey")}:</span>
+            <span className={styles.infoLabel}>API Key:</span>
             {provider.current_api_key ? (
               <span className={styles.infoValue}>
                 {provider.current_api_key}
               </span>
             ) : (
-              <span className={styles.infoEmpty}>{t("models.notSet")}</span>
+              <span className={styles.infoEmpty}>Not set</span>
             )}
           </div>
           <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>{t("models.model")}:</span>
+            <span className={styles.infoLabel}>Model:</span>
             <span className={styles.infoValue}>
               {totalCount > 0
-                ? t("models.modelsCount", { count: totalCount })
-                : t("models.noModels")}
+                ? `${totalCount} models`
+                : "No models"}
             </span>
           </div>
         </div>
@@ -185,7 +183,7 @@ export function RemoteProviderCard({
           className={styles.configBtn}
           icon={<AppstoreOutlined />}
         >
-          {t("models.manageModels")}
+          Models
         </Button>
         <Button
           type="link"
@@ -197,7 +195,7 @@ export function RemoteProviderCard({
           className={styles.configBtn}
           icon={<EditOutlined />}
         >
-          {t("models.settings")}
+          Settings
         </Button>
         {provider.is_custom && (
           <Button
@@ -207,7 +205,7 @@ export function RemoteProviderCard({
             onClick={handleDeleteProvider}
             icon={<DeleteOutlined />}
           >
-            {t("models.deleteProvider")}
+            Delete Provider
           </Button>
         )}
       </div>

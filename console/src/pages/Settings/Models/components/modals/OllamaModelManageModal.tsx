@@ -13,7 +13,6 @@ import type {
   OllamaDownloadTaskResponse,
 } from "../../../../../api/types";
 import api from "../../../../../api";
-import { useTranslation } from "react-i18next";
 import styles from "../../index.module.less";
 
 const POLL_INTERVAL_MS = 3000;
@@ -38,7 +37,6 @@ export function OllamaModelManageModal({
   onClose,
   onSaved,
 }: OllamaModelManageModalProps) {
-  const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const [testingModelId, setTestingModelId] = useState<string | null>(null);
   const [form] = Form.useForm();
@@ -88,12 +86,12 @@ export function OllamaModelManageModal({
         if (!ollamaNotifiedRef.current.has(task.task_id)) {
           ollamaNotifiedRef.current.add(task.task_id);
           if (task.status === "completed") {
-            message.success(t("models.localDownloadSuccess"));
+            message.success("Model downloaded successfully");
             needsRefresh = true;
           } else if (task.status === "cancelled") {
-            message.info(t("models.localDownloadCancelled"));
+            message.info("Download cancelled");
           } else {
-            message.error(task.error || t("models.localDownloadFailed"));
+            message.error(task.error || "Failed to download model");
           }
         }
       }
@@ -111,7 +109,7 @@ export function OllamaModelManageModal({
     } catch {
       /* ignore polling errors */
     }
-  }, [t, onSaved, fetchOllamaModels, stopOllamaPolling]);
+  }, [onSaved, fetchOllamaModels, stopOllamaPolling]);
 
   const startOllamaPolling = useCallback(() => {
     if (ollamaPollRef.current) return;
@@ -153,29 +151,29 @@ export function OllamaModelManageModal({
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) return;
       const errMsg =
-        error instanceof Error ? error.message : t("models.downloadFailed");
+        error instanceof Error ? error.message : "Failed to download model";
       message.error(errMsg);
     }
   };
 
   const handleOllamaDelete = (model: OllamaModelResponse) => {
     Modal.confirm({
-      title: t("models.localDeleteModel"),
-      content: t("models.localDeleteConfirm", { name: model.name }),
-      okText: t("common.delete"),
+      title: "Delete Model",
+      content: `Delete local model "${model.name}"? The model file will be removed from disk.`,
+      okText: "Delete",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.deleteOllamaModel(model.name);
-          message.success(t("models.localModelDeleted", { name: model.name }));
+          message.success(`Model "${model.name}" deleted`);
           onSaved();
           fetchOllamaModels();
         } catch (error) {
           const errMsg =
             error instanceof Error
               ? error.message
-              : t("models.localDeleteFailed");
+              : "Failed to delete model";
           message.error(errMsg);
         }
       },
@@ -184,23 +182,23 @@ export function OllamaModelManageModal({
 
   const handleCancelOllamaDownload = (task: OllamaDownloadTaskResponse) => {
     Modal.confirm({
-      title: t("models.localCancelDownload"),
-      content: t("models.localCancelDownloadConfirm", { repo: task.name }),
-      okText: t("models.localCancelDownload"),
+      title: "Cancel Download",
+      content: `Cancel download of "${task.name}"?`,
+      okText: "Cancel Download",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.cancelOllamaDownload(task.task_id);
-          message.success(t("models.localDownloadCancelled"));
+          message.success("Download cancelled");
           setOllamaTasks((prev) =>
             prev.filter((t) => t.task_id !== task.task_id),
           );
         } catch (error) {
           const errMsg =
-            error instanceof Error
-              ? error.message
-              : t("models.localCancelDownloadFailed");
+          error instanceof Error
+            ? error.message
+            : "Failed to cancel download";
           message.error(errMsg);
         }
       },
@@ -214,17 +212,17 @@ export function OllamaModelManageModal({
         model_id: modelName,
       });
       if (result.success) {
-        message.success(result.message || t("models.testConnectionSuccess"));
+        message.success(result.message || "Connection test successful");
         // Refresh model list on successful test
         fetchOllamaModels();
       } else {
-        message.warning(result.message || t("models.testConnectionFailed"));
+        message.warning(result.message || "Connection test failed");
       }
     } catch (error) {
       const errMsg =
         error instanceof Error
           ? error.message
-          : t("models.testConnectionError");
+          : "An error occurred while testing connection";
       message.error(errMsg);
     } finally {
       setTestingModelId(null);
@@ -239,13 +237,13 @@ export function OllamaModelManageModal({
 
   return (
     <Modal
-      title={t("models.localModelsTitle", { provider: provider.name })}
+      title={`${provider.name} — Local Models`}
       open={open}
       onCancel={handleClose}
       footer={
         <div className={styles.modalFooter}>
           <div className={styles.modalFooterRight}>
-            <Button onClick={handleClose}>{t("models.cancel")}</Button>
+            <Button onClick={handleClose}>Cancel</Button>
           </div>
         </div>
       }
@@ -270,8 +268,8 @@ export function OllamaModelManageModal({
           <LoadingOutlined spin style={{ fontSize: 16, color: "#615CED" }} />
           <span style={{ color: "#333", fontSize: 13, flex: 1 }}>
             {task.status === "pending"
-              ? t("models.localDownloadPending")
-              : t("models.localDownloading", { repo: task.name })}
+              ? "Preparing to download..."
+              : `Downloading ${task.name}... This may take a few minutes.`}
           </span>
           <Button
             type="text"
@@ -287,10 +285,10 @@ export function OllamaModelManageModal({
       {/* Downloaded models list */}
       <div className={styles.modelList}>
         {loadingOllama ? (
-          <div className={styles.modelListEmpty}>{t("common.loading")}</div>
+          <div className={styles.modelListEmpty}>Loading...</div>
         ) : ollamaModels.length === 0 ? (
           <div className={styles.modelListEmpty}>
-            {t("models.localNoModels")}
+            No downloaded models yet
           </div>
         ) : (
           ollamaModels.map((m) => (
@@ -313,7 +311,7 @@ export function OllamaModelManageModal({
                   loading={testingModelId === m.name}
                   style={{ marginRight: 4 }}
                 >
-                  {t("models.testConnection")}
+                  Test Connection
                 </Button>
                 <Button
                   type="text"
@@ -334,13 +332,13 @@ export function OllamaModelManageModal({
           <Form form={form} layout="vertical" style={{ marginBottom: 0 }}>
             <Form.Item
               name="name"
-              label={t("models.modelNameLabel")}
+              label="Model Name"
               rules={[
-                { required: true, message: t("models.modelNameRequired") },
+                { required: true, message: "Please enter model name" },
               ]}
               style={{ marginBottom: 12 }}
             >
-              <Input placeholder={t("models.ollamaModelNamePlaceholder")} />
+              <Input placeholder="e.g. mistral:7b, qwen3:8b" />
             </Form.Item>
             <div
               style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}
@@ -352,7 +350,7 @@ export function OllamaModelManageModal({
                   form.resetFields();
                 }}
               >
-                {t("models.cancel")}
+                Cancel
               </Button>
               <Button
                 type="primary"
@@ -360,7 +358,7 @@ export function OllamaModelManageModal({
                 onClick={handleOllamaDownload}
                 icon={<DownloadOutlined />}
               >
-                {t("models.localDownloadModel")}
+                Download Model
               </Button>
             </div>
           </Form>
@@ -373,7 +371,7 @@ export function OllamaModelManageModal({
           onClick={() => setAdding(true)}
           style={{ marginTop: 12 }}
         >
-          {t("models.localDownloadModel")}
+          Download Model
         </Button>
       )}
     </Modal>

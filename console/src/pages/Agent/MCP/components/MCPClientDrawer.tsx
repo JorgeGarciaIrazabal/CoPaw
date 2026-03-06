@@ -1,6 +1,5 @@
 import { Drawer, Form, Input, Switch, Button } from "@agentscope-ai/design";
 import type { MCPClientInfo } from "../../../../api/types";
-import { useTranslation } from "react-i18next";
 import { useState } from "react";
 
 interface MCPClientDrawerProps {
@@ -31,7 +30,6 @@ export function MCPClientDrawer({
   onSubmit,
   form,
 }: MCPClientDrawerProps) {
-  const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const isEditing = !!client;
 
@@ -63,7 +61,7 @@ export function MCPClientDrawer({
 
   return (
     <Drawer
-      title={isEditing ? t("mcp.editClient") : t("mcp.createClient")}
+      title={isEditing ? "Edit Client" : "Create Client"}
       placement="right"
       onClose={onClose}
       open={open}
@@ -71,10 +69,10 @@ export function MCPClientDrawer({
       footer={
         <div style={{ textAlign: "right" }}>
           <Button onClick={onClose} style={{ marginRight: 8 }}>
-            {t("common.cancel")}
+            Cancel
           </Button>
           <Button type="primary" onClick={handleSubmit} loading={submitting}>
-            {isEditing ? t("common.save") : t("common.create")}
+            {isEditing ? "Save" : "Create"}
           </Button>
         </div>
       }
@@ -83,47 +81,47 @@ export function MCPClientDrawer({
         {!isEditing && (
           <Form.Item
             name="key"
-            label={t("mcp.key")}
-            rules={[{ required: true, message: t("mcp.keyRequired") }]}
+            label="Key"
+            rules={[{ required: true, message: "Key is required" }]}
           >
-            <Input placeholder={t("mcp.keyPlaceholder")} />
+            <Input placeholder="e.g. my-mcp-server" />
           </Form.Item>
         )}
 
         <Form.Item
           name="name"
-          label={t("mcp.name")}
-          rules={[{ required: true, message: t("mcp.nameRequired") }]}
+          label="Name"
+          rules={[{ required: true, message: "Name is required" }]}
         >
-          <Input placeholder={t("mcp.namePlaceholder")} />
+          <Input placeholder="Display name" />
         </Form.Item>
 
-        <Form.Item name="description" label={t("mcp.description")}>
+        <Form.Item name="description" label="Description">
           <Input.TextArea
             rows={2}
-            placeholder={t("mcp.descriptionPlaceholder")}
+            placeholder="Optional description"
           />
         </Form.Item>
 
         <Form.Item
           name="command"
-          label={t("mcp.command")}
-          rules={[{ required: true, message: t("mcp.commandRequired") }]}
+          label="Command"
+          rules={[{ required: true, message: "Command is required" }]}
         >
-          <Input placeholder={t("mcp.commandPlaceholder")} />
+          <Input placeholder="e.g. npx -y @modelcontextprotocol/server-fixture" />
         </Form.Item>
 
-        <Form.Item name="args" label={t("mcp.args")} extra={t("mcp.argsHelp")}>
-          <Input placeholder={t("mcp.argsPlaceholder")} />
+        <Form.Item name="args" label="Arguments" extra="Space-separated arguments">
+          <Input placeholder="arg1 arg2" />
         </Form.Item>
 
-        <Form.Item name="env" label={t("mcp.env")} extra={t("mcp.envHelp")}>
-          <Input.TextArea rows={4} placeholder={t("mcp.envPlaceholder")} />
+        <Form.Item name="env" label="Environment" extra="JSON object of env vars">
+          <Input.TextArea rows={4} placeholder="{}" />
         </Form.Item>
 
         <Form.Item
           name="enabled"
-          label={t("mcp.enabled")}
+          label="Enabled"
           valuePropName="checked"
         >
           <Switch />

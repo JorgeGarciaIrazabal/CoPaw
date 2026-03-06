@@ -23,7 +23,6 @@ import type {
   OllamaDownloadTaskResponse,
 } from "../../../../api/types";
 import api from "../../../../api";
-import { useTranslation } from "react-i18next";
 import styles from "../index.module.less";
 
 const POLL_INTERVAL_MS = 3000;
@@ -48,7 +47,6 @@ export function ModelManageModal({
   onClose,
   onSaved,
 }: ModelManageModalProps) {
-  const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
@@ -115,12 +113,12 @@ export function ModelManageModal({
         if (!notifiedRef.current.has(task.task_id)) {
           notifiedRef.current.add(task.task_id);
           if (task.status === "completed") {
-            message.success(t("models.localDownloadSuccess"));
+            message.success("Model downloaded successfully");
             needsRefresh = true;
           } else if (task.status === "cancelled") {
-            message.info(t("models.localDownloadCancelled"));
+            message.info("Download cancelled");
           } else {
-            message.error(task.error || t("models.localDownloadFailed"));
+            message.error(task.error || "Failed to download model");
           }
         }
       }
@@ -139,7 +137,7 @@ export function ModelManageModal({
     } catch {
       /* ignore polling errors */
     }
-  }, [provider.id, t, onSaved, fetchLocalModels, stopPolling]);
+  }, [provider.id, onSaved, fetchLocalModels, stopPolling]);
 
   const startPolling = useCallback(() => {
     if (pollRef.current) return; // already polling
@@ -179,12 +177,12 @@ export function ModelManageModal({
         if (!ollamaNotifiedRef.current.has(task.task_id)) {
           ollamaNotifiedRef.current.add(task.task_id);
           if (task.status === "completed") {
-            message.success(t("models.localDownloadSuccess"));
+            message.success("Model downloaded successfully");
             needsRefresh = true;
           } else if (task.status === "cancelled") {
-            message.info(t("models.localDownloadCancelled"));
+            message.info("Download cancelled");
           } else {
-            message.error(task.error || t("models.localDownloadFailed"));
+            message.error(task.error || "Failed to download model");
           }
         }
       }
@@ -202,7 +200,7 @@ export function ModelManageModal({
     } catch {
       /* ignore polling errors */
     }
-  }, [t, onSaved, fetchOllamaModels, stopOllamaPolling]);
+  }, [onSaved, fetchOllamaModels, stopOllamaPolling]);
 
   const startOllamaPolling = useCallback(() => {
     if (ollamaPollRef.current) return;
@@ -293,14 +291,14 @@ export function ModelManageModal({
       const id = values.id.trim();
       const name = values.name?.trim() || id;
       await api.addModel(provider.id, { id, name });
-      message.success(t("models.modelAdded", { name }));
+      message.success(`Model "${name}" added`);
       form.resetFields();
       setAdding(false);
       onSaved();
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) return;
       const errMsg =
-        error instanceof Error ? error.message : t("models.modelAddFailed");
+        error instanceof Error ? error.message : "Failed to add model";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -309,24 +307,21 @@ export function ModelManageModal({
 
   const handleRemoveModel = (modelId: string, modelName: string) => {
     Modal.confirm({
-      title: t("models.removeModel"),
-      content: t("models.removeModelConfirm", {
-        name: modelName,
-        provider: provider.name,
-      }),
-      okText: t("common.delete"),
+      title: "Remove",
+      content: `Remove model "${modelName}" from ${provider.name}?`,
+      okText: "Delete",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.removeModel(provider.id, modelId);
-          message.success(t("models.modelRemoved", { name: modelName }));
+          message.success(`Model "${modelName}" removed`);
           onSaved();
         } catch (error) {
           const errMsg =
             error instanceof Error
               ? error.message
-              : t("models.modelRemoveFailed");
+              : "Failed to remove model";
           message.error(errMsg);
         }
       },
@@ -351,7 +346,7 @@ export function ModelManageModal({
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) return;
       const errMsg =
-        error instanceof Error ? error.message : t("models.downloadFailed");
+        error instanceof Error ? error.message : "Failed to download model";
       message.error(errMsg);
     }
   };
@@ -369,29 +364,29 @@ export function ModelManageModal({
     } catch (error) {
       if (error && typeof error === "object" && "errorFields" in error) return;
       const errMsg =
-        error instanceof Error ? error.message : t("models.downloadFailed");
+        error instanceof Error ? error.message : "Failed to download model";
       message.error(errMsg);
     }
   };
 
   const handleOllamaDelete = (model: OllamaModelResponse) => {
     Modal.confirm({
-      title: t("models.localDeleteModel"),
-      content: t("models.localDeleteConfirm", { name: model.name }),
-      okText: t("common.delete"),
+      title: "Delete Model",
+      content: `Delete local model "${model.name}"? The model file will be removed from disk.`,
+      okText: "Delete",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.deleteOllamaModel(model.name);
-          message.success(t("models.localModelDeleted", { name: model.name }));
+          message.success(`Model "${model.name}" deleted`);
           onSaved();
           fetchOllamaModels();
         } catch (error) {
           const errMsg =
             error instanceof Error
               ? error.message
-              : t("models.localDeleteFailed");
+              : "Failed to delete model";
           message.error(errMsg);
         }
       },
@@ -400,24 +395,22 @@ export function ModelManageModal({
 
   const handleDeleteLocal = (model: LocalModelResponse) => {
     Modal.confirm({
-      title: t("models.localDeleteModel"),
-      content: t("models.localDeleteConfirm", { name: model.display_name }),
-      okText: t("common.delete"),
+      title: "Delete Model",
+      content: `Delete local model "${model.display_name}"? The model file will be removed from disk.`,
+      okText: "Delete",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.deleteLocalModel(model.id);
-          message.success(
-            t("models.localModelDeleted", { name: model.display_name }),
-          );
+          message.success(`Model "${model.display_name}" deleted`);
           onSaved();
           fetchLocalModels();
         } catch (error) {
           const errMsg =
             error instanceof Error
               ? error.message
-              : t("models.localDeleteFailed");
+              : "Failed to delete model";
           message.error(errMsg);
         }
       },
@@ -426,15 +419,15 @@ export function ModelManageModal({
 
   const handleCancelOllamaDownload = (task: OllamaDownloadTaskResponse) => {
     Modal.confirm({
-      title: t("models.localCancelDownload"),
-      content: t("models.localCancelDownloadConfirm", { repo: task.name }),
-      okText: t("models.localCancelDownload"),
+      title: "Cancel Download",
+      content: `Cancel download of "${task.name}"?`,
+      okText: "Cancel Download",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.cancelOllamaDownload(task.task_id);
-          message.success(t("models.localDownloadCancelled"));
+          message.success("Download cancelled");
           // Remove from active tasks immediately
           setOllamaTasks((prev) =>
             prev.filter((t) => t.task_id !== task.task_id),
@@ -443,7 +436,7 @@ export function ModelManageModal({
           const errMsg =
             error instanceof Error
               ? error.message
-              : t("models.localCancelDownloadFailed");
+              : "Failed to cancel download";
           message.error(errMsg);
         }
       },
@@ -452,15 +445,15 @@ export function ModelManageModal({
 
   const handleCancelDownload = (task: DownloadTaskResponse) => {
     Modal.confirm({
-      title: t("models.localCancelDownload"),
-      content: t("models.localCancelDownloadConfirm", { repo: task.repo_id }),
-      okText: t("models.localCancelDownload"),
+      title: "Cancel Download",
+      content: `Cancel download of "${task.repo_id}"?`,
+      okText: "Cancel Download",
       okButtonProps: { danger: true },
-      cancelText: t("models.cancel"),
+      cancelText: "Cancel",
       onOk: async () => {
         try {
           await api.cancelDownload(task.task_id);
-          message.success(t("models.localDownloadCancelled"));
+          message.success("Download cancelled");
           // Remove from active tasks immediately
           setActiveTasks((prev) =>
             prev.filter((t) => t.task_id !== task.task_id),
@@ -469,7 +462,7 @@ export function ModelManageModal({
           const errMsg =
             error instanceof Error
               ? error.message
-              : t("models.localCancelDownloadFailed");
+              : "Failed to cancel download";
           message.error(errMsg);
         }
       },
@@ -486,7 +479,7 @@ export function ModelManageModal({
   if (provider.id === "ollama") {
     return (
       <Modal
-        title={t("models.localModelsTitle", { provider: provider.name })}
+        title={`${provider.name} — Local Models`}
         open={open}
         onCancel={handleClose}
         footer={null}
@@ -511,8 +504,8 @@ export function ModelManageModal({
             <LoadingOutlined spin style={{ fontSize: 16, color: "#615CED" }} />
             <span style={{ color: "#333", fontSize: 13, flex: 1 }}>
               {task.status === "pending"
-                ? t("models.localDownloadPending")
-                : t("models.localDownloading", { repo: task.name })}
+                ? "Preparing to download..."
+                : `Downloading ${task.name}... This may take a few minutes.`}
             </span>
             <Button
               type="text"
@@ -528,10 +521,10 @@ export function ModelManageModal({
         {/* Downloaded models list */}
         <div className={styles.modelList}>
           {loadingOllama ? (
-            <div className={styles.modelListEmpty}>{t("common.loading")}</div>
+            <div className={styles.modelListEmpty}>Loading...</div>
           ) : ollamaModels.length === 0 ? (
             <div className={styles.modelListEmpty}>
-              {t("models.localNoModels")}
+              No downloaded models yet
             </div>
           ) : (
             ollamaModels.map((m) => (
@@ -565,13 +558,13 @@ export function ModelManageModal({
             <Form form={form} layout="vertical" style={{ marginBottom: 0 }}>
               <Form.Item
                 name="name"
-                label={t("models.modelNameLabel")}
+                label="Model Name"
                 rules={[
-                  { required: true, message: t("models.modelNameRequired") },
+                  { required: true, message: "Please enter model name" },
                 ]}
                 style={{ marginBottom: 12 }}
               >
-                <Input placeholder={t("models.ollamaModelNamePlaceholder")} />
+                <Input placeholder="e.g. mistral:7b, qwen3:8b" />
               </Form.Item>
               <div
                 style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}
@@ -583,7 +576,7 @@ export function ModelManageModal({
                     form.resetFields();
                   }}
                 >
-                  {t("models.cancel")}
+                  Cancel
                 </Button>
                 <Button
                   type="primary"
@@ -591,7 +584,7 @@ export function ModelManageModal({
                   onClick={handleOllamaDownload}
                   icon={<DownloadOutlined />}
                 >
-                  {t("models.localDownloadModel")}
+                  Download Model
                 </Button>
               </div>
             </Form>
@@ -604,7 +597,7 @@ export function ModelManageModal({
             onClick={() => setAdding(true)}
             style={{ marginTop: 12 }}
           >
-            {t("models.localDownloadModel")}
+            Download Model
           </Button>
         )}
       </Modal>
@@ -615,7 +608,7 @@ export function ModelManageModal({
   if (provider.is_local) {
     return (
       <Modal
-        title={t("models.localModelsTitle", { provider: provider.name })}
+        title={`${provider.name} — Local Models`}
         open={open}
         onCancel={handleClose}
         footer={null}
@@ -640,8 +633,8 @@ export function ModelManageModal({
             <LoadingOutlined spin style={{ fontSize: 16, color: "#615CED" }} />
             <span style={{ color: "#333", fontSize: 13, flex: 1 }}>
               {task.status === "pending"
-                ? t("models.downloadPending")
-                : t("models.localDownloading", { repo: task.repo_id })}
+                ? "Preparing to download..."
+                : `Downloading ${task.repo_id}... This may take a few minutes.`}
             </span>
             <Button
               type="text"
@@ -657,10 +650,10 @@ export function ModelManageModal({
         {/* Downloaded models list */}
         <div className={styles.modelList}>
           {loadingLocal ? (
-            <div className={styles.modelListEmpty}>{t("common.loading")}</div>
+            <div className={styles.modelListEmpty}>Loading...</div>
           ) : localModels.length === 0 ? (
             <div className={styles.modelListEmpty}>
-              {t("models.localNoModels")}
+              No downloaded models yet
             </div>
           ) : (
             localModels.map((m) => (
@@ -700,25 +693,25 @@ export function ModelManageModal({
             <Form form={form} layout="vertical" style={{ marginBottom: 0 }}>
               <Form.Item
                 name="repo_id"
-                label={t("models.localRepoId")}
+                label="Repository ID"
                 rules={[
-                  { required: true, message: t("models.localRepoIdRequired") },
+                  { required: true, message: "Please enter a repository ID" },
                 ]}
                 style={{ marginBottom: 12 }}
               >
-                <Input placeholder={t("models.localRepoIdPlaceholder")} />
+                <Input placeholder="e.g. TheBloke/Mistral-7B-GGUF" />
               </Form.Item>
               <Form.Item
                 name="filename"
-                label={t("models.localFilename")}
-                extra={t("models.localFilenameHint")}
+                label="Filename (optional)"
+                extra="Leave empty to auto-select the best quantization"
                 style={{ marginBottom: 12 }}
               >
-                <Input placeholder={t("models.localFilenamePlaceholder")} />
+                <Input placeholder="e.g. mistral-7b.Q4_K_M.gguf" />
               </Form.Item>
               <Form.Item
                 name="source"
-                label={t("models.localSource")}
+                label="Source"
                 initialValue="huggingface"
                 style={{ marginBottom: 12 }}
               >
@@ -739,7 +732,7 @@ export function ModelManageModal({
                     form.resetFields();
                   }}
                 >
-                  {t("models.cancel")}
+                  Cancel
                 </Button>
                 <Button
                   type="primary"
@@ -747,7 +740,7 @@ export function ModelManageModal({
                   onClick={handleDownload}
                   icon={<DownloadOutlined />}
                 >
-                  {t("models.localDownloadModel")}
+                  Download Model
                 </Button>
               </div>
             </Form>
@@ -760,7 +753,7 @@ export function ModelManageModal({
             onClick={() => setAdding(true)}
             style={{ marginTop: 12 }}
           >
-            {t("models.localDownloadModel")}
+            Download Model
           </Button>
         )}
       </Modal>
@@ -770,7 +763,7 @@ export function ModelManageModal({
   // --- Remote provider ---
   return (
     <Modal
-      title={t("models.manageModelsTitle", { provider: provider.name })}
+      title={`${provider.name} — Model Management`}
       open={open}
       onCancel={handleClose}
       footer={null}
@@ -780,7 +773,7 @@ export function ModelManageModal({
       {/* Model list */}
       <div className={styles.modelList}>
         {provider.models.length === 0 ? (
-          <div className={styles.modelListEmpty}>{t("models.noModels")}</div>
+          <div className={styles.modelListEmpty}>No models</div>
         ) : (
           provider.models.map((m) => {
             const isDeletable = extraModelIds.has(m.id);
@@ -797,7 +790,7 @@ export function ModelManageModal({
                         color="blue"
                         style={{ fontSize: 11, marginRight: 4 }}
                       >
-                        {t("models.userAdded")}
+                        User-added
                       </Tag>
                       <Button
                         type="text"
@@ -809,7 +802,7 @@ export function ModelManageModal({
                     </>
                   ) : (
                     <Tag color="green" style={{ fontSize: 11 }}>
-                      {t("models.builtin")}
+                      Built-in
                     </Tag>
                   )}
                 </div>
@@ -825,18 +818,18 @@ export function ModelManageModal({
           <Form form={form} layout="vertical" style={{ marginBottom: 0 }}>
             <Form.Item
               name="id"
-              label={t("models.modelIdLabel")}
-              rules={[{ required: true, message: t("models.modelIdLabel") }]}
+              label="Model ID"
+              rules={[{ required: true, message: "Model ID is required" }]}
               style={{ marginBottom: 12 }}
             >
-              <Input placeholder={t("models.modelIdPlaceholder")} />
+              <Input placeholder="e.g. gpt-4o, gemini-2.0-flash" />
             </Form.Item>
             <Form.Item
               name="name"
-              label={t("models.modelNameLabel")}
+              label="Model Name"
               style={{ marginBottom: 12 }}
             >
-              <Input placeholder={t("models.modelNamePlaceholder")} />
+              <Input placeholder="e.g. GPT-4o, Gemini 2.0 Flash" />
             </Form.Item>
             <div
               style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}
@@ -848,7 +841,7 @@ export function ModelManageModal({
                   form.resetFields();
                 }}
               >
-                {t("models.cancel")}
+                Cancel
               </Button>
               <Button
                 type="primary"
@@ -856,7 +849,7 @@ export function ModelManageModal({
                 loading={saving}
                 onClick={handleAddModel}
               >
-                {t("models.addModel")}
+                Add Model
               </Button>
             </div>
           </Form>
@@ -869,7 +862,7 @@ export function ModelManageModal({
           onClick={() => setAdding(true)}
           style={{ marginTop: 12 }}
         >
-          {t("models.addModel")}
+          Add Model
         </Button>
       )}
     </Modal>

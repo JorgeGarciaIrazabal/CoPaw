@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Terminal, Copy, Cloud, Star, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import type { SiteConfig } from "../config";
-import { t, type Lang } from "../i18n";
 
 const DOCKER_IMAGE = "agentscope/copaw:latest";
 
@@ -32,13 +31,28 @@ const ECS_DOC_URL = "https://developer.aliyun.com/article/1713682";
 const TABS = ["pip", "unix", "windows", "docker", "aliyun"] as const;
 type OsTab = (typeof TABS)[number];
 
+const TAB_LABELS: Record<OsTab, { full: string; short: string }> = {
+  pip: { full: "pip install (recommended)", short: "pip" },
+  unix: { full: "macOS / Linux (Beta)", short: "Mac/Linux" },
+  windows: { full: "Windows (Beta)", short: "Windows" },
+  docker: { full: "Docker", short: "Docker" },
+  aliyun: { full: "Alibaba Cloud ECS", short: "Alibaba Cloud" },
+};
+
+const OPTION_LABELS: Record<OsTab, string> = {
+  pip: "pip install",
+  unix: "One-click: uv creates venv & installs, no Python needed",
+  windows: "One-click: uv creates venv & installs, no Python needed",
+  docker: "Docker image (Docker Hub; ACR optional in China)",
+  aliyun: "Deploy on Alibaba Cloud ECS",
+};
+
 interface QuickStartProps {
   config: SiteConfig;
-  lang: Lang;
   delay?: number;
 }
 
-export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
+export function QuickStart({ config, delay = 0 }: QuickStartProps) {
   const [activeTab, setActiveTab] = useState<OsTab>("pip");
   const [copied, setCopied] = useState(false);
   const [hasOverflow, setHasOverflow] = useState(false);
@@ -95,7 +109,7 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
           color: "var(--text)",
         }}
       >
-        {t(lang, "quickstart.title")}
+        Quick start
       </h2>
       <div
         style={{
@@ -110,26 +124,7 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
         <div className="quickstart-card">
           <div className="quickstart-tabs">
             {TABS.map((tab) => {
-              const fullTitle =
-                tab === "pip"
-                  ? t(lang, "quickstart.tabPip")
-                  : tab === "unix"
-                  ? t(lang, "quickstart.tabUnix")
-                  : tab === "windows"
-                  ? t(lang, "quickstart.tabWindows")
-                  : tab === "docker"
-                  ? t(lang, "quickstart.tabDocker")
-                  : t(lang, "quickstart.tabAliyun");
-              const shortLabel =
-                tab === "pip"
-                  ? t(lang, "quickstart.tabPipShort")
-                  : tab === "unix"
-                  ? t(lang, "quickstart.tabUnixShort")
-                  : tab === "windows"
-                  ? t(lang, "quickstart.tabWindowsShort")
-                  : tab === "docker"
-                  ? t(lang, "quickstart.tabDockerShort")
-                  : t(lang, "quickstart.tabAliyunShort");
+              const { full: fullTitle, short: shortLabel } = TAB_LABELS[tab];
               const BadgeIcon =
                 tab === "pip"
                   ? Star
@@ -199,7 +194,7 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
                 className="quickstart-option-desc"
                 title={
                   activeTab === "unix" || activeTab === "windows"
-                    ? t(lang, "quickstart.optionLocal")
+                    ? OPTION_LABELS[activeTab]
                     : undefined
                 }
                 style={{
@@ -207,21 +202,15 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
                   color: "var(--text-muted)",
                 }}
               >
-                {isAliyun
-                  ? t(lang, "quickstart.optionAliyun")
-                  : isDocker
-                  ? t(lang, "quickstart.optionDocker")
-                  : activeTab === "pip"
-                  ? t(lang, "quickstart.optionPip")
-                  : t(lang, "quickstart.optionLocal")}
+                {OPTION_LABELS[activeTab]}
               </span>
             </div>
             {!isAliyun && (
               <button
                 type="button"
                 onClick={handleCopy}
-                aria-label={t(lang, "docs.copy")}
-                title={t(lang, "docs.copy")}
+                aria-label="Copy"
+                title="Copy"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -238,7 +227,7 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
               >
                 <Copy size={14} strokeWidth={1.5} aria-hidden />
                 <span>
-                  {copied ? t(lang, "docs.copied") : t(lang, "docs.copy")}
+                  {copied ? "Copied" : "Copy"}
                 </span>
               </button>
             )}
@@ -273,7 +262,7 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
                     textDecoration: "none",
                   }}
                 >
-                  {t(lang, "quickstart.aliyunDeployLink")}
+                  Deployment link
                 </a>
                 <a
                   href={ECS_DOC_URL}
@@ -295,7 +284,7 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
                     textDecoration: "none",
                   }}
                 >
-                  {t(lang, "quickstart.aliyunDocLink")}
+                  Guide
                 </a>
               </div>
             ) : (
@@ -351,7 +340,7 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
               lineHeight: 1.5,
             }}
           >
-            {t(lang, "quickstart.hintBefore")}
+            Install → init → start. Configure channels to use CoPaw on DingTalk, Feishu, QQ, etc. See{" "}
             <Link
               to={channelsDocPath}
               style={{
@@ -359,9 +348,9 @@ export function QuickStart({ config, lang, delay = 0 }: QuickStartProps) {
                 textDecoration: "underline",
               }}
             >
-              {t(lang, "quickstart.hintLink")}
+              docs
             </Link>
-            {t(lang, "quickstart.hintAfter")}
+            .
           </p>
         </div>
       </div>

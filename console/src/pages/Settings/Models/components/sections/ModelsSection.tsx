@@ -3,7 +3,6 @@ import { SaveOutlined } from "@ant-design/icons";
 import { Select, Button, message } from "@agentscope-ai/design";
 import type { ModelSlotRequest } from "../../../../../api/types";
 import api from "../../../../../api";
-import { useTranslation } from "react-i18next";
 import styles from "../../index.module.less";
 
 interface ModelsSectionProps {
@@ -31,7 +30,6 @@ export function ModelsSection({
   activeModels,
   onSaved,
 }: ModelsSectionProps) {
-  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const [selectedProviderId, setSelectedProviderId] = useState<
     string | undefined
@@ -90,12 +88,12 @@ export function ModelsSection({
     setSaving(true);
     try {
       await api.setActiveLlm(body);
-      message.success(t("models.llmModelUpdated"));
+      message.success("LLM Model updated");
       setDirty(false);
       onSaved();
     } catch (error) {
       const errMsg =
-        error instanceof Error ? error.message : t("models.failedToSave");
+        error instanceof Error ? error.message : "Failed to save";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -111,23 +109,20 @@ export function ModelsSection({
   return (
     <div className={styles.slotSection}>
       <div className={styles.slotHeader}>
-        <h3 className={styles.slotTitle}>{t("models.llmConfiguration")}</h3>
+        <h3 className={styles.slotTitle}>LLM Configuration</h3>
         {currentSlot?.provider_id && currentSlot?.model && (
           <span className={styles.slotCurrent}>
-            {t("models.active", {
-              provider: currentSlot.provider_id,
-              model: currentSlot.model,
-            })}
+            {`Active: ${currentSlot.provider_id} / ${currentSlot.model}`}
           </span>
         )}
       </div>
 
       <div className={styles.slotForm}>
         <div className={styles.slotField}>
-          <label className={styles.slotLabel}>{t("models.provider")}</label>
+          <label className={styles.slotLabel}>Provider</label>
           <Select
             style={{ width: "100%" }}
-            placeholder={t("models.selectProvider")}
+            placeholder="Select provider (must be authorized)"
             value={selectedProviderId}
             onChange={handleProviderChange}
             options={eligible.map((p) => ({
@@ -138,11 +133,11 @@ export function ModelsSection({
         </div>
 
         <div className={styles.slotField}>
-          <label className={styles.slotLabel}>{t("models.model")}</label>
+          <label className={styles.slotLabel}>Model</label>
           <Select
             style={{ width: "100%" }}
             placeholder={
-              hasModels ? t("models.selectModel") : t("models.addModelFirst")
+              hasModels ? "Select a model" : "Please add a model first"
             }
             disabled={!hasModels}
             showSearch
@@ -161,7 +156,7 @@ export function ModelsSection({
           style={{ flex: "0 0 auto", minWidth: "120px" }}
         >
           <label className={styles.slotLabel} style={{ visibility: "hidden" }}>
-            {t("models.actions")}
+            Actions
           </label>
           <Button
             type="primary"
@@ -171,7 +166,7 @@ export function ModelsSection({
             block
             icon={<SaveOutlined />}
           >
-            {isActive ? t("models.saved") : t("models.save")}
+            {isActive ? "Saved" : "Save"}
           </Button>
         </div>
       </div>

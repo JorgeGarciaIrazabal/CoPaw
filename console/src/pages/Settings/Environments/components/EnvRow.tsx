@@ -1,6 +1,5 @@
 import { Checkbox, Input } from "@agentscope-ai/design";
 import { SparkDeleteLine, SparkPlusLine } from "@agentscope-ai/icons";
-import { useTranslation } from "react-i18next";
 import styles from "../index.module.less";
 
 export interface Row {
@@ -30,8 +29,6 @@ export function EnvRow({
   onInsert,
   onRemove,
 }: EnvRowProps) {
-  const { t } = useTranslation();
-
   return (
     <div className={`${styles.envRow} ${checked ? styles.envRowSelected : ""}`}>
       <Checkbox
@@ -72,14 +69,14 @@ export function EnvRow({
         <button
           className={styles.rowIconBtn}
           onClick={() => onInsert(idx)}
-          title={t("environments.insertRowBelow")}
+          title="Insert row below"
         >
           <SparkPlusLine />
         </button>
         <button
           className={`${styles.rowIconBtn} ${styles.rowIconBtnDanger}`}
           onClick={() => onRemove(idx)}
-          title={t("environments.deleteRow")}
+          title="Delete row"
         >
           <SparkDeleteLine />
         </button>

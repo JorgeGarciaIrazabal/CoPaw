@@ -9,7 +9,6 @@ import {
   Select,
 } from "@agentscope-ai/design";
 import { LinkOutlined } from "@ant-design/icons";
-import { useTranslation } from "react-i18next";
 import type { FormInstance } from "antd";
 import { getChannelLabel, type ChannelKey } from "./constants";
 import styles from "../index.module.less";
@@ -50,7 +49,6 @@ export function ChannelDrawer({
   onClose,
   onSubmit,
 }: ChannelDrawerProps) {
-  const { t } = useTranslation();
   const label = activeKey ? getChannelLabel(activeKey) : activeLabel;
 
   // Renders builtin channel-specific fields
@@ -102,39 +100,39 @@ export function ChannelDrawer({
             </Form.Item>
             <Form.Item
               name="dm_policy"
-              label={t("channels.dmPolicy")}
-              tooltip={t("channels.dmPolicyTooltip")}
+              label="DM Policy"
+              tooltip="Control who can interact with the bot via direct message. Open: everyone; Allowlist: authorized users only"
               initialValue="open"
             >
               <Select
                 options={[
-                  { value: "open", label: t("channels.policyOpen") },
-                  { value: "allowlist", label: t("channels.policyAllowlist") },
+                  { value: "open", label: "Open" },
+                  { value: "allowlist", label: "Allowlist" },
                 ]}
               />
             </Form.Item>
             <Form.Item
               name="group_policy"
-              label={t("channels.groupPolicy")}
-              tooltip={t("channels.groupPolicyTooltip")}
+              label="Group Policy"
+              tooltip="Control who can interact with the bot in group chats. Open: everyone; Allowlist: authorized users only"
               initialValue="open"
             >
               <Select
                 options={[
-                  { value: "open", label: t("channels.policyOpen") },
-                  { value: "allowlist", label: t("channels.policyAllowlist") },
+                  { value: "open", label: "Open" },
+                  { value: "allowlist", label: "Allowlist" },
                 ]}
               />
             </Form.Item>
             <Form.Item
               name="allow_from"
-              label={t("channels.allowFrom")}
-              tooltip={t("channels.allowFromTooltip")}
+              label="Allowlist Users"
+              tooltip="List of user IDs allowed to interact with the bot (format: nickname#last4, e.g. John#1234)"
               initialValue={[]}
             >
               <Select
                 mode="tags"
-                placeholder={t("channels.allowFromPlaceholder")}
+                placeholder="Enter user ID and press Enter to add"
                 tokenSeparators={[","]}
               />
             </Form.Item>
@@ -206,46 +204,46 @@ export function ChannelDrawer({
             <Alert
               type="info"
               showIcon
-              message={t("channels.voiceSetupGuide")}
+              message="Set up a Twilio account, purchase a phone number, then enter your credentials below. Find your Account SID and Auth Token on the Twilio Console dashboard. The Phone Number SID is listed under Phone Numbers → Active Numbers."
               style={{ marginBottom: 16 }}
             />
             <Form.Item
               name="twilio_account_sid"
-              label={t("channels.twilioAccountSid")}
+              label="Twilio Account SID"
             >
               <Input placeholder="ACxxxxxxxx" />
             </Form.Item>
             <Form.Item
               name="twilio_auth_token"
-              label={t("channels.twilioAuthToken")}
+              label="Twilio Auth Token"
             >
               <Input.Password />
             </Form.Item>
-            <Form.Item name="phone_number" label={t("channels.phoneNumber")}>
+            <Form.Item name="phone_number" label="Phone Number">
               <Input placeholder="+15551234567" />
             </Form.Item>
             <Form.Item
               name="phone_number_sid"
-              label={t("channels.phoneNumberSid")}
-              tooltip={t("channels.phoneNumberSidHelp")}
+              label="Phone Number SID"
+              tooltip="Found under Phone Numbers → Active Numbers in the Twilio Console."
             >
               <Input placeholder="PNxxxxxxxx" />
             </Form.Item>
-            <Form.Item name="tts_provider" label={t("channels.ttsProvider")}>
+            <Form.Item name="tts_provider" label="TTS Provider">
               <Input placeholder="google" />
             </Form.Item>
-            <Form.Item name="tts_voice" label={t("channels.ttsVoice")}>
+            <Form.Item name="tts_voice" label="TTS Voice">
               <Input placeholder="en-US-Journey-D" />
             </Form.Item>
-            <Form.Item name="stt_provider" label={t("channels.sttProvider")}>
+            <Form.Item name="stt_provider" label="STT Provider">
               <Input placeholder="deepgram" />
             </Form.Item>
-            <Form.Item name="language" label={t("channels.language")}>
+            <Form.Item name="language" label="Language">
               <Input placeholder="en-US" />
             </Form.Item>
             <Form.Item
               name="welcome_greeting"
-              label={t("channels.welcomeGreeting")}
+              label="Welcome Greeting"
             >
               <Input.TextArea rows={2} />
             </Form.Item>
@@ -308,8 +306,8 @@ export function ChannelDrawer({
         <div className={styles.drawerTitle}>
           <span>
             {label
-              ? `${label} ${t("channels.settings")}`
-              : t("channels.channelSettings")}
+              ? `${label} Settings`
+              : "Channel Settings"}
           </span>
           {activeKey && CHANNEL_DOC_URLS[activeKey] && (
             <Button
@@ -332,7 +330,7 @@ export function ChannelDrawer({
               }
               className={styles.dingtalkDocBtn}
             >
-              {t("channels.voiceSetupLink")}
+              Open Twilio Console
             </Button>
           )}
         </div>
@@ -362,17 +360,17 @@ export function ChannelDrawer({
             <>
               <Form.Item
                 name="filter_tool_messages"
-                label={t("channels.filterToolMessages")}
+                label="Show Tool Messages"
                 valuePropName="checked"
-                tooltip={t("channels.filterToolMessagesTooltip")}
+                tooltip="Show tool call and output messages to users (turn off to hide)"
               >
                 <Switch />
               </Form.Item>
               <Form.Item
                 name="filter_thinking"
-                label={t("channels.filterThinking")}
+                label="Show Thinking"
                 valuePropName="checked"
-                tooltip={t("channels.filterThinkingTooltip")}
+                tooltip="Show model thinking/reasoning content to users (turn off to hide)"
               >
                 <Switch />
               </Form.Item>
@@ -385,9 +383,9 @@ export function ChannelDrawer({
 
           <Form.Item>
             <div className={styles.formActions}>
-              <Button onClick={onClose}>{t("common.cancel")}</Button>
+              <Button onClick={onClose}>Cancel</Button>
               <Button type="primary" htmlType="submit" loading={saving}>
-                {t("common.save")}
+                Save
               </Button>
             </div>
           </Form.Item>

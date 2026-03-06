@@ -4,7 +4,6 @@ import type { MenuProps } from "antd";
 import type { CronJobSpecOutput } from "../../../../api/types";
 import { CopyOutlined, MoreOutlined } from "@ant-design/icons";
 import { message } from "antd";
-import { TFunction } from "i18next";
 import { parseCron } from "./parseCron";
 
 type CronJob = CronJobSpecOutput;
@@ -14,14 +13,13 @@ interface ColumnHandlers {
   onExecuteNow: (job: CronJob) => void;
   onEdit: (job: CronJob) => void;
   onDelete: (jobId: string) => void;
-  t: TFunction;
 }
 
-const createCopyToClipboard = (t: TFunction) => async (text: string) => {
+const createCopyToClipboard = () => async (text: string) => {
   try {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
-      message.success(t("common.copied"));
+      message.success("Copied to clipboard");
     } else {
       const textArea = document.createElement("textarea");
       textArea.value = text;
@@ -33,35 +31,45 @@ const createCopyToClipboard = (t: TFunction) => async (text: string) => {
       textArea.select();
       document.execCommand("copy");
       textArea.remove();
-      message.success(t("common.copied"));
+      message.success("Copied to clipboard");
     }
   } catch (err) {
     console.error("Failed to copy text: ", err);
-    message.error(t("common.copyFailed"));
+    message.error("Failed to copy to clipboard");
   }
+};
+
+const DAY_NAMES: Record<number, string> = {
+  0: "Sunday",
+  1: "Monday",
+  2: "Tuesday",
+  3: "Wednesday",
+  4: "Thursday",
+  5: "Friday",
+  6: "Saturday",
 };
 
 export const createColumns = (
   handlers: ColumnHandlers,
 ): ColumnsType<CronJob> => {
-  const copyToClipboard = createCopyToClipboard(handlers.t);
+  const copyToClipboard = createCopyToClipboard();
 
   return [
     {
-      title: handlers.t("cronJobs.id"),
+      title: "Job ID",
       dataIndex: "id",
       key: "id",
       width: 250,
       fixed: "left",
     },
     {
-      title: handlers.t("cronJobs.name"),
+      title: "Job Name",
       dataIndex: "name",
       key: "name",
       width: 250,
     },
     {
-      title: handlers.t("cronJobs.enabled"),
+      title: "Status",
       dataIndex: "enabled",
       key: "enabled",
       width: 100,
@@ -82,58 +90,38 @@ export const createColumns = (
               backgroundColor: enabled ? "#52c41a" : "#d9d9d9",
             }}
           />
-          {enabled
-            ? handlers.t("common.enabled")
-            : handlers.t("common.disabled")}
+          {enabled ? "Enabled" : "Disabled"}
         </span>
       ),
     },
     {
-      title: handlers.t("cronJobs.scheduleType"),
+      title: "Schedule Type",
       dataIndex: ["schedule", "type"],
       key: "schedule_type",
       width: 140,
       render: () => "cron",
     },
     {
-      title: handlers.t("cronJobs.scheduleCron"),
+      title: "Schedule (Cron)",
       dataIndex: ["schedule", "cron"],
       key: "cron",
       width: 180,
       render: (cron: string) => {
-        // Parse cron to friendly text
         const cronParts = parseCron(cron || "0 9 * * *");
         let displayText = "";
 
         switch (cronParts.type) {
           case "hourly":
-            displayText = handlers.t("cronJobs.cronTypeHourly");
+            displayText = "Hourly";
             break;
           case "daily":
-            displayText = `${handlers.t("cronJobs.cronTypeDaily")} ${String(
-              cronParts.hour,
-            ).padStart(2, "0")}:${String(cronParts.minute).padStart(2, "0")}`;
+            displayText = `Daily ${String(cronParts.hour).padStart(2, "0")}:${String(cronParts.minute).padStart(2, "0")}`;
             break;
           case "weekly": {
             const dayNames = (cronParts.daysOfWeek || [])
-              .map((d) => {
-                const dayMap: Record<number, string> = {
-                  0: handlers.t("cronJobs.cronDaySun"),
-                  1: handlers.t("cronJobs.cronDayMon"),
-                  2: handlers.t("cronJobs.cronDayTue"),
-                  3: handlers.t("cronJobs.cronDayWed"),
-                  4: handlers.t("cronJobs.cronDayThu"),
-                  5: handlers.t("cronJobs.cronDayFri"),
-                  6: handlers.t("cronJobs.cronDaySat"),
-                };
-                return dayMap[d] || d;
-              })
+              .map((d) => DAY_NAMES[d] ?? d)
               .join(",");
-            displayText = `${handlers.t(
-              "cronJobs.cronTypeWeekly",
-            )} ${dayNames} ${String(cronParts.hour).padStart(2, "0")}:${String(
-              cronParts.minute,
-            ).padStart(2, "0")}`;
+            displayText = `Weekly ${dayNames} ${String(cronParts.hour).padStart(2, "0")}:${String(cronParts.minute).padStart(2, "0")}`;
             break;
           }
           case "custom":
@@ -145,9 +133,9 @@ export const createColumns = (
           <Tooltip
             title={
               <div>
-                <div>Cron 表达式: {cron}</div>
+                <div>Cron expression: {cron}</div>
                 <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4 }}>
-                  格式: 分钟 小时 日 月 星期
+                  Format: minute hour day month weekday
                 </div>
               </div>
             }
@@ -158,7 +146,7 @@ export const createColumns = (
       },
     },
     {
-      title: handlers.t("cronJobs.scheduleTimezone"),
+      title: "Timezone",
       dataIndex: ["schedule", "timezone"],
       key: "timezone",
       width: 170,
@@ -170,7 +158,7 @@ export const createColumns = (
       width: 140,
     },
     {
-      title: handlers.t("cronJobs.taskText"),
+      title: "Description",
       dataIndex: "text",
       key: "text",
       width: 200,
@@ -327,7 +315,7 @@ export const createColumns = (
       width: 240,
     },
     {
-      title: handlers.t("cronJobs.action"),
+      title: "Action",
       key: "action",
       width: 240,
       fixed: "right",
@@ -335,13 +323,13 @@ export const createColumns = (
         const menuItems: MenuProps["items"] = [
           {
             key: "edit",
-            label: handlers.t("cronJobs.edit"),
+            label: "Edit",
             disabled: record.enabled,
             onClick: () => handlers.onEdit(record),
           },
           {
             key: "delete",
-            label: handlers.t("cronJobs.delete"),
+            label: "Delete",
             disabled: record.enabled,
             danger: true,
             onClick: () => handlers.onDelete(record.id),
@@ -355,16 +343,14 @@ export const createColumns = (
               size="small"
               onClick={() => handlers.onToggleEnabled(record)}
             >
-              {record.enabled
-                ? handlers.t("cronJobs.disable")
-                : handlers.t("common.enable")}
+              {record.enabled ? "Disable" : "Enable"}
             </Button>
             <Button
               type="link"
               size="small"
               onClick={() => handlers.onExecuteNow(record)}
             >
-              {handlers.t("cronJobs.executeNow")}
+              Execute Now
             </Button>
             <Dropdown menu={{ items: menuItems }} placement="bottomRight">
               <Button type="text" size="small" icon={<MoreOutlined />} />

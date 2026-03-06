@@ -9,7 +9,6 @@ import {
   Checkbox,
 } from "@agentscope-ai/design";
 import { TimePicker } from "antd";
-import { useTranslation } from "react-i18next";
 import type { FormInstance } from "antd";
 import type { CronJobSpecOutput } from "../../../../api/types";
 import { TIMEZONE_OPTIONS, DEFAULT_FORM_VALUES } from "./constants";
@@ -31,13 +30,11 @@ export function JobDrawer({
   onClose,
   onSubmit,
 }: JobDrawerProps) {
-  const { t } = useTranslation();
-
   return (
     <Drawer
       width={600}
       placement="right"
-      title={editingJob ? t("cronJobs.editJob") : t("cronJobs.createJob")}
+      title={editingJob ? "Edit Job" : "Create Job"}
       open={open}
       onClose={onClose}
       destroyOnClose
@@ -50,25 +47,25 @@ export function JobDrawer({
       >
         <Form.Item
           name="id"
-          label={t("cronJobs.id")}
-          rules={[{ required: true, message: t("cronJobs.pleaseInputId") }]}
-          tooltip={t("cronJobs.idTooltip")}
+          label="Job ID"
+          rules={[{ required: true, message: "Please input job ID" }]}
+          tooltip="Unique identifier for this job. Use lowercase letters, numbers, hyphens, and underscores."
         >
-          <Input placeholder={t("cronJobs.jobIdPlaceholder")} />
+          <Input placeholder="e.g., daily-report-job" />
         </Form.Item>
 
         <Form.Item
           name="name"
-          label={t("cronJobs.name")}
-          rules={[{ required: true, message: t("cronJobs.pleaseInputName") }]}
-          tooltip={t("cronJobs.nameTooltip")}
+          label="Job Name"
+          rules={[{ required: true, message: "Please input job name" }]}
+          tooltip="A friendly name to help you identify this job."
         >
-          <Input placeholder={t("cronJobs.jobNamePlaceholder")} />
+          <Input placeholder="e.g., Daily Morning Report" />
         </Form.Item>
 
         <Form.Item
           name="enabled"
-          label={t("cronJobs.enabled")}
+          label="Status"
           valuePropName="checked"
         >
           <Switch />
@@ -79,23 +76,23 @@ export function JobDrawer({
         </Form.Item>
 
         <Form.Item
-          label={t("cronJobs.scheduleCronLabel")}
+          label="Schedule (Cron)"
           required
-          tooltip={t("cronJobs.cronTooltip")}
+          tooltip="Define when the task should run"
         >
           <Form.Item name="cronType" noStyle>
             <Select>
               <Select.Option value="hourly">
-                {t("cronJobs.cronTypeHourly")}
+                Hourly
               </Select.Option>
               <Select.Option value="daily">
-                {t("cronJobs.cronTypeDaily")}
+                Daily
               </Select.Option>
               <Select.Option value="weekly">
-                {t("cronJobs.cronTypeWeekly")}
+                Weekly
               </Select.Option>
               <Select.Option value="custom">
-                {t("cronJobs.cronTypeCustom")}
+                Custom
               </Select.Option>
             </Select>
           </Form.Item>
@@ -112,7 +109,7 @@ export function JobDrawer({
               return (
                 <Form.Item
                   name="cronTime"
-                  label={t("cronJobs.cronTime")}
+                  label="Time"
                   rules={[{ required: true }]}
                 >
                   <TimePicker
@@ -139,18 +136,18 @@ export function JobDrawer({
               return (
                 <Form.Item
                   name="cronDaysOfWeek"
-                  label={t("cronJobs.cronDaysOfWeek")}
-                  rules={[{ required: true, message: "请选择至少一天" }]}
+                  label="Days of Week"
+                  rules={[{ required: true, message: "Please select at least one day" }]}
                 >
                   <Checkbox.Group
                     options={[
-                      { label: t("cronJobs.cronDayMon"), value: 1 },
-                      { label: t("cronJobs.cronDayTue"), value: 2 },
-                      { label: t("cronJobs.cronDayWed"), value: 3 },
-                      { label: t("cronJobs.cronDayThu"), value: 4 },
-                      { label: t("cronJobs.cronDayFri"), value: 5 },
-                      { label: t("cronJobs.cronDaySat"), value: 6 },
-                      { label: t("cronJobs.cronDaySun"), value: 0 },
+                      { label: "Monday", value: 1 },
+                      { label: "Tuesday", value: 2 },
+                      { label: "Wednesday", value: 3 },
+                      { label: "Thursday", value: 4 },
+                      { label: "Friday", value: 5 },
+                      { label: "Saturday", value: 6 },
+                      { label: "Sunday", value: 0 },
                     ]}
                   />
                 </Form.Item>
@@ -171,24 +168,24 @@ export function JobDrawer({
               return (
                 <Form.Item
                   name="cronCustom"
-                  label={t("cronJobs.cronCustomExpression")}
+                  label="Cron Expression"
                   rules={[
-                    { required: true, message: t("cronJobs.pleaseInputCron") },
+                    { required: true, message: "Please input cron expression" },
                   ]}
                   extra={
                     <div style={{ fontSize: 12, color: "#8c8c8c" }}>
                       <div style={{ marginBottom: 4 }}>
-                        {t("cronJobs.cronExample")}
+                        Common examples: '0 9 * * *' = 9 AM daily | '*/30 * * * *' = every 30 min | '0 */2 * * *' = every 2 hours | '0 0 * * 0' = Sunday midnight
                       </div>
                       <div>
-                        {t("cronJobs.cronHelper")}{" "}
+                        New to Cron expressions?{" "}
                         <a
                           href="https://crontab.guru/"
                           target="_blank"
                           rel="noopener noreferrer"
                           style={{ color: "#1890ff" }}
                         >
-                          {t("cronJobs.cronHelperLink")} →
+                          Use online generator →
                         </a>
                       </div>
                     </div>
@@ -208,12 +205,12 @@ export function JobDrawer({
 
         <Form.Item
           name={["schedule", "timezone"]}
-          label={t("cronJobs.scheduleTimezone")}
-          tooltip={t("cronJobs.timezoneTooltip")}
+          label="Timezone"
+          tooltip="Timezone for the cron schedule. Default: UTC"
         >
           <Select
             showSearch
-            placeholder={t("cronJobs.selectTimezone")}
+            placeholder="Select timezone"
             filterOption={(input, option) =>
               (option?.label?.toString() || "")
                 .toLowerCase()
@@ -225,11 +222,11 @@ export function JobDrawer({
 
         <Form.Item
           name="task_type"
-          label={t("cronJobs.taskType")}
+          label="Task Type"
           rules={[
-            { required: true, message: t("cronJobs.pleaseSelectTaskType") },
+            { required: true, message: "Please select task type" },
           ]}
-          tooltip={t("cronJobs.taskTypeTooltip")}
+          tooltip="Choose 'text' for simple message tasks, or 'agent' for complex agent workflows."
         >
           <Select>
             <Select.Option value="text">text</Select.Option>
@@ -239,20 +236,20 @@ export function JobDrawer({
 
         <Form.Item
           name="text"
-          label={t("cronJobs.text")}
-          tooltip={t("cronJobs.textTooltip")}
+          label="Description"
+          tooltip="Optional description of what this task does. Helpful for documentation."
         >
           <Input.TextArea
             rows={3}
-            placeholder={t("cronJobs.taskDescriptionPlaceholder")}
+            placeholder="Brief description of what this job does..."
           />
         </Form.Item>
 
         <Form.Item
           name={["request", "input"]}
-          label={t("cronJobs.requestInput")}
+          label="Request Content"
           rules={[
-            { required: true, message: t("cronJobs.pleaseInputRequest") },
+            { required: true, message: "Please input request content" },
             {
               validator: (_, value) => {
                 if (!value) return Promise.resolve();
@@ -261,16 +258,16 @@ export function JobDrawer({
                   return Promise.resolve();
                 } catch {
                   return Promise.reject(
-                    new Error(t("cronJobs.invalidJsonFormat")),
+                    new Error("Invalid JSON format"),
                   );
                 }
               },
             },
           ]}
-          tooltip={t("cronJobs.requestInputTooltip")}
+          tooltip="Message content in JSON format. This is what the agent will receive and process."
           extra={
             <span style={{ fontSize: 12, color: "#8c8c8c" }}>
-              {t("cronJobs.requestInputExample")}
+              Format: [{`"role":"user","content":[{"type":"text","text":"Your message here"}]`}]
             </span>
           }
         >
@@ -283,16 +280,16 @@ export function JobDrawer({
 
         <Form.Item
           name={["request", "session_id"]}
-          label={t("cronJobs.requestSessionId")}
-          tooltip={t("cronJobs.requestSessionIdTooltip")}
+          label="Request Session ID"
+          tooltip="Session ID for the request context. Use 'default' if unsure."
         >
           <Input placeholder="default" />
         </Form.Item>
 
         <Form.Item
           name={["request", "user_id"]}
-          label={t("cronJobs.requestUserId")}
-          tooltip={t("cronJobs.requestUserIdTooltip")}
+          label="Request User ID"
+          tooltip="User ID that initiates the request. Use 'system' for automated tasks."
         >
           <Input placeholder="system" />
         </Form.Item>
@@ -303,39 +300,39 @@ export function JobDrawer({
 
         <Form.Item
           name={["dispatch", "channel"]}
-          label={t("cronJobs.dispatchChannel")}
+          label="Target Channel"
           rules={[
-            { required: true, message: t("cronJobs.pleaseInputChannel") },
+            { required: true, message: "Please input target channel" },
           ]}
-          tooltip={t("cronJobs.dispatchChannelTooltip")}
+          tooltip="Target channel where the response will be sent (e.g., 'console', 'discord', 'imessage')."
         >
           <Input placeholder="console" />
         </Form.Item>
 
         <Form.Item
           name={["dispatch", "target", "user_id"]}
-          label={t("cronJobs.dispatchTargetUserId")}
-          rules={[{ required: true, message: t("cronJobs.pleaseInputUserId") }]}
-          tooltip={t("cronJobs.dispatchTargetUserIdTooltip")}
+          label="Target User ID"
+          rules={[{ required: true, message: "Please input target user ID" }]}
+          tooltip="User ID who will receive the response in the target channel."
         >
           <Input placeholder="admin" />
         </Form.Item>
 
         <Form.Item
           name={["dispatch", "target", "session_id"]}
-          label={t("cronJobs.dispatchTargetSessionId")}
+          label="Target Session ID"
           rules={[
-            { required: true, message: t("cronJobs.pleaseInputSessionId") },
+            { required: true, message: "Please input target session ID" },
           ]}
-          tooltip={t("cronJobs.dispatchTargetSessionIdTooltip")}
+          tooltip="Session ID where the response will be delivered in the target channel."
         >
           <Input placeholder="default" />
         </Form.Item>
 
         <Form.Item
           name={["dispatch", "mode"]}
-          label={t("cronJobs.dispatchMode")}
-          tooltip={t("cronJobs.dispatchModeTooltip")}
+          label="Delivery Mode"
+          tooltip="Choose 'stream' for real-time responses or 'final' for complete responses only."
         >
           <Select>
             <Select.Option value="stream">stream</Select.Option>
@@ -345,24 +342,24 @@ export function JobDrawer({
 
         <Form.Item
           name={["runtime", "max_concurrency"]}
-          label={t("cronJobs.runtimeMaxConcurrency")}
-          tooltip={t("cronJobs.maxConcurrencyTooltip")}
+          label="Max Concurrency"
+          tooltip="Maximum number of this job that can run simultaneously. Default: 1"
         >
           <InputNumber min={1} style={{ width: "100%" }} placeholder="1" />
         </Form.Item>
 
         <Form.Item
           name={["runtime", "timeout_seconds"]}
-          label={t("cronJobs.runtimeTimeoutSeconds")}
-          tooltip={t("cronJobs.timeoutSecondsTooltip")}
+          label="Timeout (seconds)"
+          tooltip="Maximum execution time in seconds. Job will be terminated if exceeded."
         >
           <InputNumber min={1} style={{ width: "100%" }} placeholder="300" />
         </Form.Item>
 
         <Form.Item
           name={["runtime", "misfire_grace_seconds"]}
-          label={t("cronJobs.runtimeMisfireGraceSeconds")}
-          tooltip={t("cronJobs.misfireGraceSecondsTooltip")}
+          label="Misfire Grace (seconds)"
+          tooltip="Grace period for missed executions. If a job misses its scheduled time by more than this, it won't run."
         >
           <InputNumber min={0} style={{ width: "100%" }} placeholder="60" />
         </Form.Item>
@@ -378,9 +375,9 @@ export function JobDrawer({
               borderTop: "1px solid #f0f0f0",
             }}
           >
-            <Button onClick={onClose}>{t("common.cancel")}</Button>
+            <Button onClick={onClose}>Cancel</Button>
             <Button type="primary" htmlType="submit">
-              {t("common.save")}
+              Save
             </Button>
           </div>
         </Form.Item>

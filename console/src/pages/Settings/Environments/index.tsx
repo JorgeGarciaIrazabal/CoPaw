@@ -1,6 +1,5 @@
 import { useState, useCallback, useMemo } from "react";
 import { Button, Modal, message } from "@agentscope-ai/design";
-import { useTranslation } from "react-i18next";
 
 import api from "../../../api";
 import { useEnvVars } from "./useEnvVars";
@@ -33,7 +32,6 @@ function shiftIndices(prev: Set<number>, removedIdx: number): Set<number> {
 /* ------------------------------------------------------------------ */
 
 function EnvironmentsPage() {
-  const { t } = useTranslation();
   const { envVars, loading, error, fetchAll } = useEnvVars();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [saving, setSaving] = useState(false);
@@ -132,11 +130,11 @@ function EnvironmentsPage() {
       }
 
       Modal.confirm({
-        title: t("environments.deleteVariable"),
-        content: t("environments.deleteConfirm", { name: row.key }),
-        okText: t("common.delete"),
+        title: "Delete Variable",
+        content: `Delete "${row.key}"?`,
+        okText: "Delete",
         okButtonProps: { danger: true },
-        cancelText: t("common.cancel"),
+        cancelText: "Cancel",
         onOk: doRemove,
       });
     },
@@ -166,11 +164,11 @@ function EnvironmentsPage() {
         : `${names.length} variables`;
 
     Modal.confirm({
-      title: t("environments.deleteSelected"),
-      content: t("environments.deleteSelectedConfirm", { label }),
-      okText: t("common.delete"),
+      title: "Delete Selected",
+      content: `Delete ${label}?`,
+      okText: "Delete",
       okButtonProps: { danger: true },
-      cancelText: t("common.cancel"),
+      cancelText: "Cancel",
       onOk: doRemove,
     });
   }, [selected, workingRows, ensureLocal, envVars.length]);
@@ -183,11 +181,11 @@ function EnvironmentsPage() {
     for (let i = 0; i < workingRows.length; i++) {
       const k = workingRows[i].key.trim();
       if (!k) {
-        errors[i] = t("environments.keyRequired");
+        errors[i] = "Key is required";
       } else if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) {
-        errors[i] = t("environments.invalidKeyFormat");
+        errors[i] = "Invalid key format";
       } else if (seen.has(k)) {
-        errors[i] = t("environments.duplicateKey");
+        errors[i] = "Duplicate key";
       }
       seen.add(k);
     }
@@ -204,14 +202,14 @@ function EnvironmentsPage() {
     setSaving(true);
     try {
       await api.saveEnvs(dict);
-      message.success(t("environments.saveSuccess"));
+      message.success("Environment variables saved");
       setRows(null);
       setKeyErrors({});
       setSelected(new Set());
       fetchAll();
     } catch (err) {
       const errMsg =
-        err instanceof Error ? err.message : t("environments.saveFailed");
+        err instanceof Error ? err.message : "Failed to save";
       message.error(errMsg);
     } finally {
       setSaving(false);
@@ -234,13 +232,13 @@ function EnvironmentsPage() {
       {/* ---- Content ---- */}
       {loading ? (
         <div className={styles.centerState}>
-          <span className={styles.stateText}>{t("environments.loading")}</span>
+          <span className={styles.stateText}>Loading…</span>
         </div>
       ) : error ? (
         <div className={styles.centerState}>
           <span className={styles.stateTextError}>{error}</span>
           <Button size="small" onClick={fetchAll} style={{ marginTop: 12 }}>
-            {t("environments.retry")}
+            Retry
           </Button>
         </div>
       ) : (

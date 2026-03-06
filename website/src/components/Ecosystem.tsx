@@ -8,57 +8,28 @@ import {
   Zap,
 } from "lucide-react";
 import { motion } from "motion/react";
-import { t, type Lang } from "../i18n";
-
 const ITEMS: Array<{
   key: string;
   icon: React.ComponentType<LucideProps>;
-  labelZh: string;
-  labelEn: string;
+  label: string;
 }> = [
-  {
-    key: "imessage",
-    icon: MessageSquare,
-    labelZh: "iMessage",
-    labelEn: "iMessage",
-  },
-  {
-    key: "discord",
-    icon: MessageSquare,
-    labelZh: "Discord",
-    labelEn: "Discord",
-  },
-  {
-    key: "dingtalk",
-    icon: MessageSquare,
-    labelZh: "钉钉",
-    labelEn: "DingTalk",
-  },
-  {
-    key: "feishu",
-    icon: MessageSquare,
-    labelZh: "飞书",
-    labelEn: "Feishu",
-  },
-  { key: "qq", icon: MessageSquare, labelZh: "QQ", labelEn: "QQ" },
-  {
-    key: "agentscope",
-    icon: Puzzle,
-    labelZh: "AgentScope",
-    labelEn: "AgentScope",
-  },
-  { key: "python", icon: Code2, labelZh: "Python", labelEn: "Python" },
-  { key: "cron", icon: CalendarClock, labelZh: "Cron", labelEn: "Cron" },
-  { key: "api", icon: Server, labelZh: "HTTP API", labelEn: "HTTP API" },
-  { key: "skills", icon: Zap, labelZh: "Skills", labelEn: "Skills" },
+  { key: "imessage", icon: MessageSquare, label: "iMessage" },
+  { key: "discord", icon: MessageSquare, label: "Discord" },
+  { key: "dingtalk", icon: MessageSquare, label: "DingTalk" },
+  { key: "feishu", icon: MessageSquare, label: "Feishu" },
+  { key: "qq", icon: MessageSquare, label: "QQ" },
+  { key: "agentscope", icon: Puzzle, label: "AgentScope" },
+  { key: "python", icon: Code2, label: "Python" },
+  { key: "cron", icon: CalendarClock, label: "Cron" },
+  { key: "api", icon: Server, label: "HTTP API" },
+  { key: "skills", icon: Zap, label: "Skills" },
 ];
 
 interface EcosystemProps {
-  lang: Lang;
   delay?: number;
 }
 
-export function Ecosystem({ lang, delay = 0 }: EcosystemProps) {
+export function Ecosystem({ delay = 0 }: EcosystemProps) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
@@ -79,7 +50,7 @@ export function Ecosystem({ lang, delay = 0 }: EcosystemProps) {
           color: "var(--text)",
         }}
       >
-        {t(lang, "ecosystem.title")}
+        Ecosystem
       </h2>
       <p
         style={{
@@ -88,7 +59,7 @@ export function Ecosystem({ lang, delay = 0 }: EcosystemProps) {
           color: "var(--text-muted)",
         }}
       >
-        {t(lang, "ecosystem.sub")}
+        Channels, Skills, and more
       </p>
       <div
         style={{
@@ -98,7 +69,7 @@ export function Ecosystem({ lang, delay = 0 }: EcosystemProps) {
           gap: "var(--space-2)",
         }}
       >
-        {ITEMS.map(({ key, icon: Icon, labelZh, labelEn }) => (
+        {ITEMS.map(({ key, icon: Icon, label }) => (
           <span
             key={key}
             style={{
@@ -114,7 +85,7 @@ export function Ecosystem({ lang, delay = 0 }: EcosystemProps) {
             }}
           >
             <Icon size={16} strokeWidth={1.5} aria-hidden />
-            {lang === "zh" ? labelZh : labelEn}
+            {label}
           </span>
         ))}
       </div>
