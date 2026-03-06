@@ -463,6 +463,18 @@
     "saveFailed": "配置保存失败",
     "loadFailed": "配置加载失败"
   },
+  "chat": {
+    "model": "模型",
+    "selectProvider": "选择提供商",
+    "selectModel": "选择模型",
+    "noModels": "暂无可用模型",
+    "noModelSelected": "未选择模型",
+    "modelUpdated": "模型更新成功",
+    "modelUpdateFailed": "模型更新失败",
+    "modelActive": "模型已激活",
+    "saveModel": "保存模型选择",
+    "configureModels": "配置模型"
+  },
   "modelConfig": {
     "promptTitle": "需要配置 LLM 模型",
     "promptMessage": "聊天功能需要 LLM 模型才能运行。未配置模型时，对话和消息无法发送到后端进行处理和保存，刷新页面后将会丢失。是否立即配置模型？",

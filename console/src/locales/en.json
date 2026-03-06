@@ -463,6 +463,18 @@
     "saveFailed": "Failed to save configuration",
     "loadFailed": "Failed to load configuration"
   },
+  "chat": {
+    "model": "Model",
+    "selectProvider": "Select provider",
+    "selectModel": "Select model",
+    "noModels": "No models available",
+    "noModelSelected": "No model selected",
+    "modelUpdated": "Model updated successfully",
+    "modelUpdateFailed": "Failed to update model",
+    "modelActive": "Model is active",
+    "saveModel": "Save model selection",
+    "configureModels": "Configure models"
+  },
   "modelConfig": {
     "promptTitle": "LLM Model Required",
     "promptMessage": "Chat requires an LLM model to function. Without a configured model, conversations and messages cannot be sent to the backend for processing and storage, and will be lost after a page refresh. Would you like to configure a model now?",

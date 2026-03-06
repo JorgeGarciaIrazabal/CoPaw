@@ -11,6 +11,7 @@ import sessionApi from "./sessionApi";
 import { useLocalStorageState } from "ahooks";
 import defaultConfig, { DefaultConfig } from "./OptionsPanel/defaultConfig";
 import Weather from "./Weather";
+import ModelSelector from "./ModelSelector";
 import { getApiUrl, getApiToken } from "../../api/config";
 import { providerApi } from "../../api/modules/provider";
 import "./index.module.less";
@@ -139,8 +140,11 @@ export default function ChatPage() {
   }, [optionsConfig]);
 
   return (
-    <div style={{ height: "100%", width: "100%" }}>
-      <AgentScopeRuntimeWebUI options={options} />
+    <div style={{ height: "100%", width: "100%", display: "flex", flexDirection: "column" }}>
+      <ModelSelector />
+      <div style={{ flex: 1, minHeight: 0 }}>
+        <AgentScopeRuntimeWebUI options={options} />
+      </div>
 
       <Modal open={showModelPrompt} closable={false} footer={null} width={480}>
         <Result
